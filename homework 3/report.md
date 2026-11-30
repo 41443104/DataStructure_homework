@@ -2,46 +2,44 @@
 # 作業三 Polynomial (Circular Linked List & Available List)
 
 ## 解題說明
-這次作業延續一元多項式的運算需求，改以**附表頭節點**（Header Node）的環狀鏈結串列（Circular Linked List）來儲存整數係數的多項式項目，再搭配 **Available-Space List** 回收與重複利用節點，避免頻繁配置與釋放記憶體。
+這次作業一樣是在處理一元多項式，不過跟之前不一樣，這次改用**附表頭節點**（Header Node）的環狀鏈結串列（Circular Linked List）來存整數係數的多項式，還會搭配 **Available-Space List** 把不用的節點回收重複利用，不用一直重新向系統要空間跟釋放記憶體。
 
-函式：
-* 串列輸入與輸出運算子（`operator>>`、`operator<<`）
-* 複製建構子（Copy Constructor）
-* 賦值運算子（Assignment Operator）與解構子（Destructor，將節點歸還至 Available List）
-* 多項式加法（`operator+`）、減法（`operator-`）、乘法（`operator*`）與代入求值（`Evaluate(float x)`）
+要寫的函式有：
+- 輸入跟輸出運算子（`operator>>`、`operator<<`）
+- 複製建構子（`Copy Constructor`）
+- 賦值運算子（`Assignment Operator`）跟解構子（`Destructor，把節點還給 Available List`)
+- 加法（`operator+`）、減法（`operator-`）、乘法（`operator*`）跟代入算值（`Evaluate(float x)`）
 
-功能:
+功能：
 
-1.加法 (+).減法 (-).乘法 (*)
+1. 加法（`+`）、減法（`-`）、乘法（`*`）
 
-2.計算在某個 x 的值 (Evaluate)
+2. 代入某個 `x` 值算結果（`Evaluate`）
 
-3.動態輸入多項式
+3. 動態輸入多項式
 
-4.使用鏈結串列管理多項式項目，提高效率（可回收節點）
+4. 用鏈結串列管每一項，順便回收節點提高效率
 
 ---
 
 ## Algorithm Design & Programming
 
-本程式以 C++ 實作 `Polynomial` 類別，底層採用附表頭節點的環狀鏈結串列，並透過靜態 `avail` 指標管理可用空間串列。
-
-* **節點結構（`coef`, `exp`, `link`）**
-  * 每個節點包含整數係數 `coef`、整數指數 `exp` 與下一個節點指標 `link`。
-  * 表頭節點（Header Node）固定設為 `exp = -1` 並形成自指環狀結構，讓空多項式與非空多項式有一致的走訪邊界。
-* **Available-Space List 機制**
-  * 配置節點時優先從 `avail` 取出重複利用，若無閒置節點才呼叫 `new`；清空或解構多項式時，將節點串接回 `avail` 降低動態配置開銷。
-* **輸入與輸出（`operator>>`、`operator<<`）**
-  * 讀取項數 $n$ 與 $n$ 組 `(coef, exp)` 建立環狀串列（忽略係數為 `0` 的項）；輸出時統計非零項數後，依序輸出 `n c1 e1 ... cn en`。
-* **複製建構子、賦值運算子與解構子**
-  * 深層複製多項式節點、防範自我賦值（`this != &a`），並在解構時將所有節點歸還至 `avail`。
-* **加法與減法（`operator+`、`operator-`）**
-  * 同步走訪兩個指數遞減的環狀串列，同次項係數相加或相減（若結果為 `0` 則不建立節點），不同次項依指數大小串接。
-* **乘法（`operator*`）**
-  * 雙層迴圈逐項相乘（新係數為係數乘積、新指數為指數相加），並累加合併同次項。
-* **多項式求值（`Evaluate(float x)`）**
-  * 將浮點數 $x$ 代入每一項計算 $\sum c_i \cdot x^{e_i}$ 並回傳 `float` 結果。
-
+我用 C++ 寫了一個 `Polynomial` 類別，底層是用附表頭節點的環狀鏈結串列，再用一個靜態的 `avail` 指標來管可用空間串列。
+- **節點結構（`coef`, `exp`, `link`）**
+  - 每個節點裡面放整數係數 `coef`、整數指數 `exp`，還有指向下一個節點的 `link` 指標。
+  - 表頭節點（Header Node）固定設成 `exp = -1` 並連成一個圈，這樣不管多項式是不是空的，走訪時的起點跟終點判斷都可以用同一套規則。
+- **Available-Space List 機制**
+  - 要拿新節點時，先看 `avail` 裡有沒有閒置的可以拿來用，真的沒有才 `new`；清空或解構多項式時，就把節點接回 `avail`，減少一直 `new` 跟 `delete` 的花費。
+- **輸入與輸出（`operator>>`、`operator<<`）**
+  - 讀進來時先拿項數 $n$，再依序讀 $n$ 組 `(coef, exp)` 串成環狀串列（係數是 `0` 的就跳過）；輸出的時候先算有幾項非零項，再照順序印出 `n c1 e1 ... cn en`。
+- **複製建構子、賦值運算子與解構子**
+  - 複製的時候把節點一份一份建出來，做 `=` 指派時先擋掉自己指定給自己（`this != &a`），解構的時候則把所有節點都還給 `avail`。
+- **加法與減法（`operator+`、`operator-`）**
+  - 因為指數是由大到小排好的，用兩個指標一起往前走，遇到同次方就把係數加起來或減起來（算完變 `0` 就不建節點），次方不一樣的就照大小順序接過去。
+- **乘法（`operator*`）**
+  - 用兩層迴圈把每一項互相相乘（係數相乘、指數相加），乘出來之後再丟進去慢慢疊加整合。
+- **多項式求值（`Evaluate(float x)`）**
+  - 把 `float` 型別的 $x$ 帶進每一項算 $\sum c_i \cdot x^{e_i}$，最後把結果加總回傳 `float`。
 ---
 
 ## 程式實作
@@ -50,96 +48,121 @@
 #include <iostream>
 #include <cmath>
 using namespace std;
-
-struct Node {
-    int coef;
-    int exp;
+// 資料結構
+struct Term
+{
+    int coef; // 係數
+    int exp; // 指數
+    Term(int c = 0, int e = -1) : coef(c), exp(e) {}
+};
+// 環狀鏈結串列節點_放一項資料 (data) 與指向下一筆的指標 (link)
+struct Node
+{
+    Term data;
     Node* link;
-    Node(int c = 0, int e = -1, Node* l = nullptr) : coef(c), exp(e), link(l) {}
+    Node(int c = 0, int e = -1, Node* l = nullptr) : data(c, e), link(l) {}
 };
 
-class Polynomial {
+class Polynomial 
+{
 private:
-    Node* header;       // 環狀鏈結串列表頭節點（exp = -1）
-    static Node* avail; // Available-space list 指標
+    Node* header;          // 環狀鏈結串列的表頭節點（exp = -1）
+    static Node* avail;    // Available-space list 指標
 
     // 從 available list 取得節點，若無則配置新節點
-    static Node* getNode(int c = 0, int e = -1, Node* l = nullptr) {
-        Node* p;
-        if (avail != nullptr) {
-            p = avail;
-            avail = avail->link;
-            p->coef = c;
-            p->exp = e;
-            p->link = l;
-        } else {
-            p = new Node(c, e, l);
+    static Node* getNode(int c = 0, int e = -1, Node* l = nullptr)
+    {
+        Node* n;
+        if (avail != nullptr)
+        {
+            n = avail;              // 拿出 avail 最前面的節點
+            avail = avail->link;    // avail 往後移一格
+            n->data = Term(c, e);   // 把新的係數與指數覆蓋上去
+            n->link = l;            // 重新設定下一個指標
         }
-        return p;
+        else
+        {
+            n = new Node(c, e, l);  // 沒有可回收節點時才向系統要新記憶體
+        }
+        return n;
     }
 
-    // 歸還單一節點至 available list
-    static void retNode(Node* p) {
-        if (p != nullptr) {
+    // 把單一節點丟回 available list 前端，等下次重複利用
+    static void retNode(Node* p) 
+    {
+        if (p != nullptr) 
+        {
             p->link = avail;
             avail = p;
         }
     }
 
-    // 清空目前多項式的資料節點，保留 header 並形成空環狀串列
-    void clearTerms() {
-        if (header == nullptr) {
+    // 清空目前多項式的資料節點（保留 header），把拆下來的節點都還給 avail
+    void clearTerms()
+    {
+        if (header == nullptr)
+        {
             header = getNode(0, -1, nullptr);
             header->link = header;
             return;
         }
-        Node* curr = header->link;
-        while (curr != header) {
-            Node* nxt = curr->link;
-            retNode(curr);
+        Node* curr = header->link;      // 從第一個真正的多項式項目開始走
+        while (curr != header)          // 走回 header 代表整圈走完
+        {
+            Node* nxt = curr->link;     // 先記住下一個節點，避免回收後找不到
+            retNode(curr);              // 歸還目前節點到 avail
             curr = nxt;
         }
-        header->link = header;
+        header->link = header;          // 重設為只有 header 的空環狀串列
     }
 
-    // 在串列尾端附加非零項（維持指數遞減）
-    void appendTerm(int c, int e) {
-        if (c == 0) return;
-        Node* tail = header;
-        while (tail->link != header) {
-            tail = tail->link;
+    // 在串列尾端附加新項
+    void appendTerm(int c, int e) 
+    {
+        if (c == 0) return;             // 係數為 0 不建立節點
+        Node* last = header;            // 找到最後一個節點（下一個指回 header 的那顆）
+        while (last->link != header) 
+        {
+            last = last->link;
         }
-        tail->link = getNode(c, e, header);
+        Node* newNode = getNode(c, e, header);      // 新節點的 link 指回 header 維持環狀
+        last->link = newNode;
     }
 
 public:
-    // 預設建構子
-    Polynomial() {
+    // 預設建構子_建立只有 header 的空環狀串列
+    Polynomial() 
+    {
         header = getNode(0, -1, nullptr);
         header->link = header;
     }
 
-    // (c) Copy Constructor
-    Polynomial(const Polynomial& a) {
+    //  複製建構子_深層複製多項式 a 的所有項目到 *this
+    Polynomial(const Polynomial& a) 
+    {
         header = getNode(0, -1, nullptr);
         header->link = header;
-        for (Node* p = a.header->link; p != a.header; p = p->link) {
-            appendTerm(p->coef, p->exp);
+        for (Node* p = a.header->link; p != a.header; p = p->link) 
+        {
+            appendTerm(p->data.coef, p->data.exp);
         }
     }
 
-    // (d) Assignment Operator
-    const Polynomial& operator=(const Polynomial& a) {
-        if (this != &a) {
-            clearTerms();
-            for (Node* p = a.header->link; p != a.header; p = p->link) {
-                appendTerm(p->coef, p->exp);
+    //  賦值運算子_把多項式 a 的內容指定給 *this
+    const Polynomial& operator=(const Polynomial& a)
+    {
+        if (this != &a)     // 避開自己指定給自己（例如 p1 = p1）造成資料被清空
+        {
+            clearTerms();   // 先清空原本的項目，把舊節點還給 avail
+            for (Node* p = a.header->link; p != a.header; p = p->link) 
+            {
+                appendTerm(p->data.coef, p->data.exp);
             }
         }
         return *this;
     }
 
-    // (e) Destructor：將所有節點歸還至 available-space list
+    //  解構子_物件結束生命週期時，將所有節點歸還至 avail
     ~Polynomial() {
         if (header != nullptr) {
             clearTerms();
@@ -148,148 +171,187 @@ public:
         }
     }
 
-    // (a) 輸入運算子：n c1 e1 c2 e2 ... cn en
-    friend istream& operator>>(istream& is, Polynomial& x) {
-        x.clearTerms();
+    //  輸入運算子_依「n c1 e1 c2 e2 ... cn en」格式讀入多項式並轉成環狀串列
+    friend istream& operator>>(istream& is, Polynomial& x)
+    {
+        x.clearTerms();     // 讀入前先清空原本的內容
         int n;
         if (!(is >> n)) return is;
-        for (int i = 0; i < n; ++i) {
+        for (int i = 0; i < n; ++i)
+        {
             int c, e;
             is >> c >> e;
-            if (c != 0) {
+            if (c != 0)         // 忽略係數為 0 的項
+            {
                 x.appendTerm(c, e);
             }
         }
         return is;
     }
 
-    // (b) 輸出運算子：n c1 e1 c2 e2 ... cn en
-    friend ostream& operator<<(ostream& os, Polynomial& x) {
-        int count = 0;
-        for (Node* p = x.header->link; p != x.header; p = p->link) {
-            if (p->coef != 0) ++count;
+    //  輸出運算子_將環狀串列轉回「n c1 e1 ... cn en」外部表示法輸出
+    friend ostream& operator<<(ostream& os, const Polynomial& x)
+    {
+        int count = 0;  // 先計算非零項總數
+        for (Node* p = x.header->link; p != x.header; p = p->link) 
+        {
+            if (p->data.coef != 0) ++count;
         }
-        os << count;
-        for (Node* p = x.header->link; p != x.header; p = p->link) {
-            if (p->coef != 0) {
-                os << " " << p->coef << " " << p->exp;
+        os << count;    // 輸出項數 n
+        for (Node* p = x.header->link; p != x.header; p = p->link) 
+        {
+            if (p->data.coef != 0)  // 依序輸出每一項的係數與指數
+            {
+                os << " " << p->data.coef << " " << p->data.exp;
             }
         }
         return os;
     }
 
-    // (f) 加法：*this + b
-    Polynomial operator+(const Polynomial& b) const {
-        Polynomial res;
-        Node* p = header->link;
-        Node* q = b.header->link;
+    //  加法
+    Polynomial operator+(const Polynomial& b) const 
+    {
+        Polynomial result;
+        Node* p = header->link;         // 指向 *this 的第一項
+        Node* q = b.header->link;       // 指向 b 的第一項
 
-        while (p != header && q != b.header) {
-            if (p->exp == q->exp) {
-                int sum = p->coef + q->coef;
-                if (sum != 0) res.appendTerm(sum, p->exp);
+        // 因為指數是遞減排列，用雙指標同步比對次方大小
+        while (p != header && q != b.header) 
+        {
+            if (p->data.exp == q->data.exp)
+            {
+                int sum = p->data.coef + q->data.coef;
+                if (sum != 0)   // 相加後不為 0 才加入結果
+                {
+                    result.appendTerm(sum, p->data.exp);
+                }
                 p = p->link;
                 q = q->link;
-            } else if (p->exp > q->exp) {
-                res.appendTerm(p->coef, p->exp);
+            }
+            else if (p->data.exp > q->data.exp)
+            {
+                result.appendTerm(p->data.coef, p->data.exp);
                 p = p->link;
-            } else {
-                res.appendTerm(q->coef, q->exp);
+            }
+            else {
+                result.appendTerm(q->data.coef, q->data.exp);
                 q = q->link;
             }
         }
-        while (p != header) {
-            res.appendTerm(p->coef, p->exp);
+        // 將 *this 或 b 剩下還沒走完的項目接進 result
+        while (p != header)
+        {
+            result.appendTerm(p->data.coef, p->data.exp);
             p = p->link;
         }
-        while (q != b.header) {
-            res.appendTerm(q->coef, q->exp);
+        while (q != b.header)
+        {
+            result.appendTerm(q->data.coef, q->data.exp);
             q = q->link;
         }
-        return res;
+        return result;
     }
 
-    // (g) 減法：*this - b
-    Polynomial operator-(const Polynomial& b) const {
-        Polynomial res;
+    //  減法
+    Polynomial operator-(const Polynomial& b) const 
+    {
+        Polynomial result;
         Node* p = header->link;
         Node* q = b.header->link;
 
-        while (p != header && q != b.header) {
-            if (p->exp == q->exp) {
-                int diff = p->coef - q->coef;
-                if (diff != 0) res.appendTerm(diff, p->exp);
+        while (p != header && q != b.header) 
+        {
+            if (p->data.exp == q->data.exp) 
+            {
+                int diff = p->data.coef - q->data.coef;
+                if (diff != 0)  // 相減後不為 0 才加入結果
+                {
+                    result.appendTerm(diff, p->data.exp);
+                }
                 p = p->link;
                 q = q->link;
-            } else if (p->exp > q->exp) {
-                res.appendTerm(p->coef, p->exp);
+            }
+            else if (p->data.exp > q->data.exp)
+            {
+                
+                result.appendTerm(p->data.coef, p->data.exp);
                 p = p->link;
-            } else {
-                res.appendTerm(-q->coef, q->exp);
+            }
+            else 
+            {
+                result.appendTerm(-q->data.coef, q->data.exp);
                 q = q->link;
             }
         }
-        while (p != header) {
-            res.appendTerm(p->coef, p->exp);
+        while (p != header) 
+        {
+            result.appendTerm(p->data.coef, p->data.exp);
             p = p->link;
         }
-        while (q != b.header) {
-            res.appendTerm(-q->coef, q->exp);
+        while (q != b.header) 
+        {
+            result.appendTerm(-q->data.coef, q->data.exp);
             q = q->link;
         }
-        return res;
+        return result;
     }
 
-    // (h) 乘法：(*this) * b
-    Polynomial operator*(const Polynomial& b) const {
+    //  乘法
+    Polynomial operator*(const Polynomial& b) const 
+    {
         Polynomial total;
-        for (Node* p = header->link; p != header; p = p->link) {
-            Polynomial partial;
-            for (Node* q = b.header->link; q != b.header; q = q->link) {
-                partial.appendTerm(p->coef * q->coef, p->exp + q->exp);
+        for (Node* p = header->link; p != header; p = p->link) 
+        {
+            Polynomial temp;        // 存放目前這一項乘上整個 b 的部分積
+            for (Node* q = b.header->link; q != b.header; q = q->link) 
+            {
+                temp.appendTerm(p->data.coef * q->data.coef, p->data.exp + q->data.exp);
             }
-            total = total + partial;
+            total = total + temp;       // 累加並合併同次項到 total
         }
         return total;
     }
 
-    // (i) 求值：Evaluate(x)
-    float Evaluate(float x) const {
-        float ans = 0.0f;
-        for (Node* p = header->link; p != header; p = p->link) {
-            ans += static_cast<float>(p->coef) * pow(x, p->exp);
+    //  代入求值_在 x 處計算多項式的值
+    float Evaluate(float x) const 
+    {
+        float sum = 0.0f;
+        for (Node* p = header->link; p != header; p = p->link) 
+        {
+            sum += static_cast<float>(p->data.coef) * pow(x, p->data.exp);
         }
-        return ans;
+        return sum;
     }
 };
 
+// 初始化靜態成員指標 avail
 Node* Polynomial::avail = nullptr;
 
 int main() {
-    Polynomial p1, p2;
-    cin >> p1 >> p2;
-
-    Polynomial p3(p1);
-    Polynomial p4;
-    p4 = p2;
-
-    Polynomial sum = p1 + p2;
-    Polynomial diff = p1 - p2;
-    Polynomial prod = p1 * p2;
-
-    cout << "p1: " << p1 << "\n";
-    cout << "p2: " << p2 << "\n";
-    cout << "p3 (copy of p1): " << p3 << "\n";
-    cout << "p4 (assigned p2): " << p4 << "\n";
-    cout << "p1 + p2: " << sum << "\n";
-    cout << "p1 - p2: " << diff << "\n";
-    cout << "p1 * p2: " << prod << "\n";
-    cout << "p1.Evaluate(2.0): " << p1.Evaluate(2.0f) << "\n";
+    Polynomial A, B;
+    float x;
+    cout << "輸入多項式 A：\n";
+    cin >> A;
+    cout << "輸入多項式 B：\n";
+    cin >> B;
+    cout << "輸入 x 的值：";
+    cin >> x;
+    Polynomial copyA(A);
+    Polynomial assignB;
+    assignB = B;
+    cout << "\n--- 運算結果 ---\n";
+    cout << "A = " << A << '\n';
+    cout << "B = " << B << '\n';
+    cout << "copyA  = " << copyA << '\n';
+    cout << "assignB  = " << assignB << '\n';
+    cout << "A + B = " << (A + B) << '\n';
+    cout << "A - B = " << (A - B) << '\n';
+    cout << "A * B = " << (A * B) << '\n';
+    cout << "A(" << x << ") = " << A.Evaluate(x) << '\n';
+    cout << "B(" << x << ") = " << B.Evaluate(x) << '\n';
 
     return 0;
 }
-```[cite: 1, 2, 3]
-
 ---
 
 ## 測試與驗證
