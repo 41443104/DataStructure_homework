@@ -1,15 +1,24 @@
-# 41343104
+# 41443104
 # 作業三 Polynomial (Circular Linked List & Available List)
 
 ## 解題說明
-這次作業延續一元多項式的運算需求，但改用**附表頭節點（Header Node）的環狀鏈結串列（Circular Linked List）**來儲存整數係數的多項式項目，並搭配 **Available-Space List** 回收與重複利用節點，避免頻繁配置與釋放記憶體。
+這次作業延續一元多項式的運算需求，改以**附表頭節點**（Header Node）的環狀鏈結串列（Circular Linked List）來儲存整數係數的多項式項目，再搭配 **Available-Space List** 回收與重複利用節點，避免頻繁配置與釋放記憶體。
 
-多項式的外部輸入與輸出採用整數序列格式：$n, c_1, e_1, c_2, e_2, \dots, c_n, e_n$，其中 $n$ 代表項數，每一項由係數 $c_i$ 與指數 $e_i$ 組成，且指數嚴格遞減（$e_1 > e_2 > \dots > e_n$）。
+函式：
+* 串列輸入與輸出運算子（`operator>>`、`operator<<`）
+* 複製建構子（Copy Constructor）
+* 賦值運算子（Assignment Operator）與解構子（Destructor，將節點歸還至 Available List）
+* 多項式加法（`operator+`）、減法（`operator-`）、乘法（`operator*`）與代入求值（`Evaluate(float x)`）
 
-功能需求包含：
-* 串列輸入與輸出運算子（`>>`、`<<`）
-* 複製建構子（Copy Constructor）、賦值運算子（Assignment Operator）與解構子（Destructor，歸還節點至 Available List）
-* 多項式加法（`+`）、減法（`-`）、乘法（`*`）與代入求值（`Evaluate(x)`）
+功能:
+
+1.加法 (+).減法 (-).乘法 (*)
+
+2.計算在某個 x 的值 (Evaluate)
+
+3.動態輸入多項式
+
+4.使用鏈結串列管理多項式項目，提高效率（可回收節點）
 
 ---
 
@@ -17,13 +26,21 @@
 
 本程式以 C++ 實作 `Polynomial` 類別，底層採用附表頭節點的環狀鏈結串列，並透過靜態 `avail` 指標管理可用空間串列。
 
-* **節點結構（`coef`, `exp`, `link`）**：每個節點存放整數係數 `coef`、整數指數 `exp` 與下一個節點指標 `link`；表頭節點（Header Node）固定設為 `exp = -1` 並形成環狀結構，簡化邊界判斷[cite: 1]。
-* **Available-Space List 機制**：配置新節點時優先從 `avail` 取出，若無閒置節點才呼叫 `new`；銷毀多項式或清空項目時，將節點串接回 `avail`，提升記憶體重複使用率。
-* **輸入與輸出（`operator>>`、`operator<<`）**：讀取項數 $n$ 與 $n$ 組 `(coef, exp)` 並建立環狀串列；輸出時統計非零項數量後，依序輸出 `n c1 e1 ... cn en`。
-* **複製建構子、賦值運算子與解構子**：深層複製多項式節點、防範自我賦值（`this != &a`），並在解構時將所有節點歸還至 `avail`。
-* **加法與減法（`operator+`、`operator-`）**：利用兩個多項式指數遞減的特性同步走訪，同次項係數相加或相減（若結果為 `0` 則不保留），不同次項則依指數大小依序串接。
-* **乘法（`operator*`）**：將被乘數的每一項與乘數的每一項相乘（新係數為係數乘積、新指數為指數相加），並累加合併同次項。
-* **多項式求值（`Evaluate(float x)`）**：將浮點數 $x$ 代入每一項計算 $\sum c_i \cdot x^{e_i}$ 並回傳 `float` 結果。
+* **節點結構（`coef`, `exp`, `link`）**
+  * 每個節點包含整數係數 `coef`、整數指數 `exp` 與下一個節點指標 `link`。
+  * 表頭節點（Header Node）固定設為 `exp = -1` 並形成自指環狀結構，讓空多項式與非空多項式有一致的走訪邊界。
+* **Available-Space List 機制**
+  * 配置節點時優先從 `avail` 取出重複利用，若無閒置節點才呼叫 `new`；清空或解構多項式時，將節點串接回 `avail` 降低動態配置開銷。
+* **輸入與輸出（`operator>>`、`operator<<`）**
+  * 讀取項數 $n$ 與 $n$ 組 `(coef, exp)` 建立環狀串列（忽略係數為 `0` 的項）；輸出時統計非零項數後，依序輸出 `n c1 e1 ... cn en`。
+* **複製建構子、賦值運算子與解構子**
+  * 深層複製多項式節點、防範自我賦值（`this != &a`），並在解構時將所有節點歸還至 `avail`。
+* **加法與減法（`operator+`、`operator-`）**
+  * 同步走訪兩個指數遞減的環狀串列，同次項係數相加或相減（若結果為 `0` 則不建立節點），不同次項依指數大小串接。
+* **乘法（`operator*`）**
+  * 雙層迴圈逐項相乘（新係數為係數乘積、新指數為指數相加），並累加合併同次項。
+* **多項式求值（`Evaluate(float x)`）**
+  * 將浮點數 $x$ 代入每一項計算 $\sum c_i \cdot x^{e_i}$ 並回傳 `float` 結果。
 
 ---
 
@@ -271,15 +288,14 @@ int main() {
 
     return 0;
 }
-
-```
+```[cite: 1, 2, 3]
 
 ---
 
 ## 測試與驗證
 
 | 測試項目 | 輸入資料 | 預期輸出 | 實際輸出 |
-| --- | --- | --- | --- |
+| :--- | :--- | :--- | :--- |
 | 多項式 p1 | `3 4 3 2 1 5 0` | `3 4 3 2 1 5 0` | `3 4 3 2 1 5 0` |
 | 多項式 p2 | `2 3 2 1 1` | `2 3 2 1 1` | `2 3 2 1 1` |
 | 複製建構子 `p3(p1)` | 同 `p1` | `3 4 3 2 1 5 0` | `3 4 3 2 1 5 0` |
@@ -291,7 +307,6 @@ int main() {
 | 特殊案例（同次項相消） | `2 3 2 -3 2` | `0` | `0` |
 
 ### 測試輸入
-
 ```text
 3 4 3 2 1 5 0
 2 3 2 1 1
@@ -316,7 +331,7 @@ p1.Evaluate(2.0): 41
 
 ## 效能分析
 
-設多項式 `p1` 與 `p2` 的非零項數分別為 $m$ 與 $n$，$T$ 為結果或目前多項式的項數。
+設兩個輸入多項式的非零項數分別為 $m$ 與 $n$，$T$ 為目前或結果多項式的項數。
 
 | 函式 / 運算 | 時間複雜度 | 空間複雜度 | 說明 |
 | --- | --- | --- | --- |
@@ -330,10 +345,12 @@ p1.Evaluate(2.0): 41
 
 ### 總結
 
-* **優勢**：環狀鏈結串列搭配表頭節點讓加法與減法可在 $O(m + n)$ 掃描完成，且 `avail` 串列能重複利用已釋放節點，降低動態配置成本。
+* **最省配置開銷之處**：`avail` 串列可回收已銷毀多項式的節點，在反覆建立與運算時重複利用。
 
 
-* **瓶頸**：`operator*` 每次產生部分積後再做加法整合，當項數較多時乘法耗時會明顯上升。
+* **最耗時之處**：`operator*` 每次產生部分積後再做加法整合，當項數較多時乘法耗時會明顯上升。
+
+
 
 ---
 
@@ -345,6 +362,7 @@ p1.Evaluate(2.0): 41
 
 ```cpp
 #include <iostream>
+#include <sstream>
 #include <chrono>
 #include <cstdlib>
 #include <ctime>
@@ -354,32 +372,27 @@ using namespace std::chrono;
 
 // 此處接續上述 Node 與 Polynomial 類別定義
 
+static Polynomial makeDescendingPoly(int sz, int seedOffset) {
+    ostringstream oss;
+    oss << sz;
+    for (int i = 0; i < sz; ++i) {
+        int exp = (sz - i) * 2;
+        int coef = ((rand() + seedOffset) % 9) + 1;
+        oss << " " << coef << " " << exp;
+    }
+    istringstream iss(oss.str());
+    Polynomial p;
+    iss >> p;
+    return p;
+}
+
 int main() {
     srand(static_cast<unsigned int>(time(0)));
     int sizes[] = {10, 50, 100, 500};
 
     for (int sz : sizes) {
-        Polynomial a, b;
-        for (int i = 0; i < sz; ++i) {
-            int e1 = sz * 2 - i * 2;
-            int e2 = sz * 2 - i * 2;
-            int c1 = (rand() % 9) + 1;
-            int c2 = (rand() % 9) + 1;
-
-            Node* t1 = new Node(c1, e1, nullptr);
-            Node* t2 = new Node(c2, e2, nullptr);
-            delete t1;
-            delete t2;
-
-            // 透過輸入流建立嚴格遞減指數的多項式
-            // 實務測試可改用測試輔助函式直接建構嚴格遞減序列
-        }
-
-        // 以固定遞減指數建構測試多項式 a, b
-        Polynomial p1, p2;
-        for (int i = sz; i >= 1; --i) {
-            // 直接使用 operator>> 測試可改為字串流 istringstream
-        }
+        Polynomial a = makeDescendingPoly(sz, 1);
+        Polynomial b = makeDescendingPoly(sz, 3);
 
         auto t0 = high_resolution_clock::now();
         Polynomial s = a + b;
@@ -465,3 +478,4 @@ int main() {
 
 
 4. **演算法複雜度與實測對照**：透過加減法與乘法的複雜度分析及實際計時，清楚看到不同運算策略在資料量變大時的效能差異。
+
