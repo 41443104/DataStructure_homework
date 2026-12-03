@@ -6,50 +6,44 @@
 
 using namespace std;
 using namespace std::chrono;
-
-#include <iostream>
-#include <cmath>
-using namespace std;
-// ¸ê®Æµ²ºc
 struct Term
 {
-    int coef; // «Y¼Æ
-    int exp; // «ü¼Æ
+    int coef; // ä¿‚æ•¸
+    int exp; // æŒ‡æ•¸
     Term(int c = 0, int e = -1) : coef(c), exp(e) {}
 };
-// Àôª¬Ãìµ²¦ê¦C¸`ÂI_©ñ¤@¶µ¸ê®Æ (data) »P«ü¦V¤U¤@µ§ªº«ü¼Ğ (link)
+// ç’°ç‹€éˆçµä¸²åˆ—ç¯€é»_æ”¾ä¸€é …è³‡æ–™ (data) èˆ‡æŒ‡å‘ä¸‹ä¸€ç­†çš„æŒ‡æ¨™ (link)
 struct Node
 {
     Term data;
     Node* link;
     Node(int c = 0, int e = -1, Node* l = nullptr) : data(c, e), link(l) {}
 };
-
 class Polynomial
 {
 private:
-    Node* header;          // Àôª¬Ãìµ²¦ê¦CªºªíÀY¸`ÂI¡]exp = -1¡^
-    static Node* avail;    // Available-space list «ü¼Ğ
+    Node* header;          // ç’°ç‹€éˆçµä¸²åˆ—çš„è¡¨é ­ç¯€é»ï¼ˆexp = -1ï¼‰
+    static Node* avail;    // Available-space list æŒ‡æ¨™
 
-    // ±q available list ¨ú±o¸`ÂI¡A­YµL«h°t¸m·s¸`ÂI
+    // å¾ available list å–å¾—ç¯€é»ï¼Œè‹¥ç„¡å‰‡é…ç½®æ–°ç¯€é»
     static Node* getNode(int c = 0, int e = -1, Node* l = nullptr)
     {
         Node* n;
         if (avail != nullptr)
         {
-            n = avail;              // ®³¥X avail ³Ì«e­±ªº¸`ÂI
-            avail = avail->link;    // avail ©¹«á²¾¤@®æ
-            n->data = Term(c, e);   // §â·sªº«Y¼Æ»P«ü¼ÆÂĞ»\¤W¥h
-            n->link = l;            // ­«·s³]©w¤U¤@­Ó«ü¼Ğ
+            n = avail;              // æ‹¿å‡º avail æœ€å‰é¢çš„ç¯€é»
+            avail = avail->link;    // avail å¾€å¾Œç§»ä¸€æ ¼
+            n->data = Term(c, e);   // æŠŠæ–°çš„ä¿‚æ•¸èˆ‡æŒ‡æ•¸è¦†è“‹ä¸Šå»
+            n->link = l;            // é‡æ–°è¨­å®šä¸‹ä¸€å€‹æŒ‡æ¨™
         }
         else
         {
-            n = new Node(c, e, l);  // ¨S¦³¥i¦^¦¬¸`ÂI®É¤~¦V¨t²Î­n·s°O¾ĞÅé
+            n = new Node(c, e, l);  // æ²’æœ‰å¯å›æ”¶ç¯€é»æ™‚æ‰å‘ç³»çµ±è¦æ–°è¨˜æ†¶é«”
         }
         return n;
     }
 
-    // §â³æ¤@¸`ÂI¥á¦^ available list «eºİ¡Aµ¥¤U¦¸­«½Æ§Q¥Î
+    // æŠŠå–®ä¸€ç¯€é»ä¸Ÿå› available list å‰ç«¯ï¼Œç­‰ä¸‹æ¬¡é‡è¤‡åˆ©ç”¨
     static void retNode(Node* p)
     {
         if (p != nullptr)
@@ -59,7 +53,7 @@ private:
         }
     }
 
-    // ²MªÅ¥Ø«e¦h¶µ¦¡ªº¸ê®Æ¸`ÂI¡]«O¯d header¡^¡A§â©î¤U¨Óªº¸`ÂI³£ÁÙµ¹ avail
+    // æ¸…ç©ºç›®å‰å¤šé …å¼çš„è³‡æ–™ç¯€é»ï¼ˆä¿ç•™ headerï¼‰ï¼ŒæŠŠæ‹†ä¸‹ä¾†çš„ç¯€é»éƒ½é‚„çµ¦ avail
     void clearTerms()
     {
         if (header == nullptr)
@@ -68,38 +62,54 @@ private:
             header->link = header;
             return;
         }
-        Node* curr = header->link;      // ±q²Ä¤@­Ó¯u¥¿ªº¦h¶µ¦¡¶µ¥Ø¶}©l¨«
-        while (curr != header)          // ¨«¦^ header ¥Nªí¾ã°é¨«§¹
+        Node* curr = header->link;      // å¾ç¬¬ä¸€å€‹çœŸæ­£çš„å¤šé …å¼é …ç›®é–‹å§‹èµ°
+        while (curr != header)          // èµ°å› header ä»£è¡¨æ•´åœˆèµ°å®Œ
         {
-            Node* nxt = curr->link;     // ¥ı°O¦í¤U¤@­Ó¸`ÂI¡AÁ×§K¦^¦¬«á§ä¤£¨ì
-            retNode(curr);              // ÂkÁÙ¥Ø«e¸`ÂI¨ì avail
+            Node* nxt = curr->link;     // å…ˆè¨˜ä½ä¸‹ä¸€å€‹ç¯€é»ï¼Œé¿å…å›æ”¶å¾Œæ‰¾ä¸åˆ°
+            retNode(curr);              // æ­¸é‚„ç›®å‰ç¯€é»åˆ° avail
             curr = nxt;
         }
-        header->link = header;          // ­«³]¬°¥u¦³ header ªºªÅÀôª¬¦ê¦C
+        header->link = header;          // é‡è¨­ç‚ºåªæœ‰ header çš„ç©ºç’°ç‹€ä¸²åˆ—
     }
 
-    // ¦b¦ê¦C§Àºİªş¥[·s¶µ
     void appendTerm(int c, int e)
     {
-        if (c == 0) return;             // «Y¼Æ¬° 0 ¤£«Ø¥ß¸`ÂI
-        Node* last = header;            // §ä¨ì³Ì«á¤@­Ó¸`ÂI¡]¤U¤@­Ó«ü¦^ header ªº¨ºÁû¡^
-        while (last->link != header)
+        if (c == 0)
         {
-            last = last->link;
+            return;
         }
-        Node* newNode = getNode(c, e, header);      // ·s¸`ÂIªº link «ü¦^ header ºû«ùÀôª¬
-        last->link = newNode;
-    }
+        Node* prev = header;
+        Node* curr = header->link;
+        // æ‰¾åˆ°æ’å…¥ä½ç½®(ç”±å¤§æ¬¡æ–¹æ’åˆ°å°æ¬¡æ–¹)
+        while (curr != header && curr->data.exp > e)
+        {
+            prev = curr;
+            curr = curr->link;
+        }
+        // åŒæ¬¡æ–¹ç›´æ¥åˆä½µ
+        if (curr != header && curr->data.exp == e)
+        {
+            curr->data.coef += c;
 
+            if (curr->data.coef == 0)
+            {
+                prev->link = curr->link;
+                retNode(curr);
+            }
+            return;
+        }
+        Node* newNode = getNode(c, e, curr);
+        prev->link = newNode;
+    }
 public:
-    // ¹w³]«Øºc¤l_«Ø¥ß¥u¦³ header ªºªÅÀôª¬¦ê¦C
+    // é è¨­å»ºæ§‹å­_å»ºç«‹åªæœ‰ header çš„ç©ºç’°ç‹€ä¸²åˆ—
     Polynomial()
     {
         header = getNode(0, -1, nullptr);
         header->link = header;
     }
 
-    //  ½Æ»s«Øºc¤l_²`¼h½Æ»s¦h¶µ¦¡ a ªº©Ò¦³¶µ¥Ø¨ì *this
+    //  è¤‡è£½å»ºæ§‹å­_æ·±å±¤è¤‡è£½å¤šé …å¼ a çš„æ‰€æœ‰é …ç›®åˆ° *this
     Polynomial(const Polynomial& a)
     {
         header = getNode(0, -1, nullptr);
@@ -110,12 +120,12 @@ public:
         }
     }
 
-    //  ½á­È¹Bºâ¤l_§â¦h¶µ¦¡ a ªº¤º®e«ü©wµ¹ *this
+    //  è³¦å€¼é‹ç®—å­_æŠŠå¤šé …å¼ a çš„å…§å®¹æŒ‡å®šçµ¦ *this
     const Polynomial& operator=(const Polynomial& a)
     {
-        if (this != &a)     // Á×¶}¦Û¤v«ü©wµ¹¦Û¤v¡]¨Ò¦p p1 = p1¡^³y¦¨¸ê®Æ³Q²MªÅ
+        if (this != &a)     // é¿é–‹è‡ªå·±æŒ‡å®šçµ¦è‡ªå·±ï¼ˆä¾‹å¦‚ p1 = p1ï¼‰é€ æˆè³‡æ–™è¢«æ¸…ç©º
         {
-            clearTerms();   // ¥ı²MªÅ­ì¥»ªº¶µ¥Ø¡A§âÂÂ¸`ÂIÁÙµ¹ avail
+            clearTerms();   // å…ˆæ¸…ç©ºåŸæœ¬çš„é …ç›®ï¼ŒæŠŠèˆŠç¯€é»é‚„çµ¦ avail
             for (Node* p = a.header->link; p != a.header; p = p->link)
             {
                 appendTerm(p->data.coef, p->data.exp);
@@ -124,7 +134,7 @@ public:
         return *this;
     }
 
-    //  ¸Ñºc¤l_ª«¥óµ²§ô¥Í©R¶g´Á®É¡A±N©Ò¦³¸`ÂIÂkÁÙ¦Ü avail
+    //  è§£æ§‹å­_ç‰©ä»¶çµæŸç”Ÿå‘½é€±æœŸæ™‚ï¼Œå°‡æ‰€æœ‰ç¯€é»æ­¸é‚„è‡³ avail
     ~Polynomial() {
         if (header != nullptr) {
             clearTerms();
@@ -133,17 +143,17 @@ public:
         }
     }
 
-    //  ¿é¤J¹Bºâ¤l_¨Ì¡un c1 e1 c2 e2 ... cn en¡v®æ¦¡Åª¤J¦h¶µ¦¡¨ÃÂà¦¨Àôª¬¦ê¦C
+    //  è¼¸å…¥é‹ç®—å­_ä¾ã€Œn c1 e1 c2 e2 ... cn enã€æ ¼å¼è®€å…¥å¤šé …å¼ä¸¦è½‰æˆç’°ç‹€ä¸²åˆ—
     friend istream& operator>>(istream& is, Polynomial& x)
     {
-        x.clearTerms();     // Åª¤J«e¥ı²MªÅ­ì¥»ªº¤º®e
+        x.clearTerms();     // è®€å…¥å‰å…ˆæ¸…ç©ºåŸæœ¬çš„å…§å®¹
         int n;
         if (!(is >> n)) return is;
         for (int i = 0; i < n; ++i)
         {
             int c, e;
             is >> c >> e;
-            if (c != 0)         // ©¿²¤«Y¼Æ¬° 0 ªº¶µ
+            if (c != 0)         // å¿½ç•¥ä¿‚æ•¸ç‚º 0 çš„é …
             {
                 x.appendTerm(c, e);
             }
@@ -151,18 +161,18 @@ public:
         return is;
     }
 
-    //  ¿é¥X¹Bºâ¤l_±NÀôª¬¦ê¦CÂà¦^¡un c1 e1 ... cn en¡v¥~³¡ªí¥Üªk¿é¥X
+    //  è¼¸å‡ºé‹ç®—å­_å°‡ç’°ç‹€ä¸²åˆ—è½‰å›ã€Œn c1 e1 ... cn enã€å¤–éƒ¨è¡¨ç¤ºæ³•è¼¸å‡º
     friend ostream& operator<<(ostream& os, const Polynomial& x)
     {
-        int count = 0;  // ¥ı­pºâ«D¹s¶µÁ`¼Æ
+        int count = 0;  // å…ˆè¨ˆç®—éé›¶é …ç¸½æ•¸
         for (Node* p = x.header->link; p != x.header; p = p->link)
         {
             if (p->data.coef != 0) ++count;
         }
-        os << count;    // ¿é¥X¶µ¼Æ n
+        os << count;    // è¼¸å‡ºé …æ•¸ n
         for (Node* p = x.header->link; p != x.header; p = p->link)
         {
-            if (p->data.coef != 0)  // ¨Ì§Ç¿é¥X¨C¤@¶µªº«Y¼Æ»P«ü¼Æ
+            if (p->data.coef != 0)  // ä¾åºè¼¸å‡ºæ¯ä¸€é …çš„ä¿‚æ•¸èˆ‡æŒ‡æ•¸
             {
                 os << " " << p->data.coef << " " << p->data.exp;
             }
@@ -170,20 +180,20 @@ public:
         return os;
     }
 
-    //  ¥[ªk
+    //  åŠ æ³•
     Polynomial operator+(const Polynomial& b) const
     {
         Polynomial result;
-        Node* p = header->link;         // «ü¦V *this ªº²Ä¤@¶µ
-        Node* q = b.header->link;       // «ü¦V b ªº²Ä¤@¶µ
+        Node* p = header->link;         // æŒ‡å‘ *this çš„ç¬¬ä¸€é …
+        Node* q = b.header->link;       // æŒ‡å‘ b çš„ç¬¬ä¸€é …
 
-        // ¦]¬°«ü¼Æ¬O»¼´î±Æ¦C¡A¥ÎÂù«ü¼Ğ¦P¨B¤ñ¹ï¦¸¤è¤j¤p
+        // å› ç‚ºæŒ‡æ•¸æ˜¯éæ¸›æ’åˆ—ï¼Œç”¨é›™æŒ‡æ¨™åŒæ­¥æ¯”å°æ¬¡æ–¹å¤§å°
         while (p != header && q != b.header)
         {
             if (p->data.exp == q->data.exp)
             {
                 int sum = p->data.coef + q->data.coef;
-                if (sum != 0)   // ¬Û¥[«á¤£¬° 0 ¤~¥[¤Jµ²ªG
+                if (sum != 0)   // ç›¸åŠ å¾Œä¸ç‚º 0 æ‰åŠ å…¥çµæœ
                 {
                     result.appendTerm(sum, p->data.exp);
                 }
@@ -200,7 +210,7 @@ public:
                 q = q->link;
             }
         }
-        // ±N *this ©Î b ³Ñ¤UÁÙ¨S¨«§¹ªº¶µ¥Ø±µ¶i result
+        // å°‡ *this æˆ– b å‰©ä¸‹é‚„æ²’èµ°å®Œçš„é …ç›®æ¥é€² result
         while (p != header)
         {
             result.appendTerm(p->data.coef, p->data.exp);
@@ -214,7 +224,7 @@ public:
         return result;
     }
 
-    //  ´îªk
+    //  æ¸›æ³•
     Polynomial operator-(const Polynomial& b) const
     {
         Polynomial result;
@@ -226,7 +236,7 @@ public:
             if (p->data.exp == q->data.exp)
             {
                 int diff = p->data.coef - q->data.coef;
-                if (diff != 0)  // ¬Û´î«á¤£¬° 0 ¤~¥[¤Jµ²ªG
+                if (diff != 0)  // ç›¸æ¸›å¾Œä¸ç‚º 0 æ‰åŠ å…¥çµæœ
                 {
                     result.appendTerm(diff, p->data.exp);
                 }
@@ -241,6 +251,7 @@ public:
             }
             else
             {
+                // ç®—çš„æ˜¯ *this - bï¼Œä¸” b é€™é …çš„æ¬¡æ–¹è¼ƒå¤§ï¼Œæ‰€ä»¥ä¿‚æ•¸è¦åŠ è² è™Ÿå¾Œæ”¾é€²çµæœ
                 result.appendTerm(-q->data.coef, q->data.exp);
                 q = q->link;
             }
@@ -258,23 +269,23 @@ public:
         return result;
     }
 
-    //  ­¼ªk
+    //  ä¹˜æ³•
     Polynomial operator*(const Polynomial& b) const
     {
         Polynomial total;
         for (Node* p = header->link; p != header; p = p->link)
         {
-            Polynomial temp;        // ¦s©ñ¥Ø«e³o¤@¶µ­¼¤W¾ã­Ó b ªº³¡¤À¿n
+            Polynomial temp;        // å­˜æ”¾ç›®å‰é€™ä¸€é …ä¹˜ä¸Šæ•´å€‹ b çš„éƒ¨åˆ†ç©
             for (Node* q = b.header->link; q != b.header; q = q->link)
             {
                 temp.appendTerm(p->data.coef * q->data.coef, p->data.exp + q->data.exp);
             }
-            total = total + temp;       // ²Ö¥[¨Ã¦X¨Ö¦P¦¸¶µ¨ì total
+            total = total + temp;       // ç´¯åŠ ä¸¦åˆä½µåŒæ¬¡é …åˆ° total
         }
         return total;
     }
 
-    //  ¥N¤J¨D­È_¦b x ³B­pºâ¦h¶µ¦¡ªº­È
+    //  ä»£å…¥æ±‚å€¼_åœ¨ x è™•è¨ˆç®—å¤šé …å¼çš„å€¼
     float Evaluate(float x) const
     {
         float sum = 0.0f;
@@ -284,9 +295,73 @@ public:
         }
         return sum;
     }
-};
+    // è¼¸å‡º
+    void PrintMath() const
+    {
+        if (header->link == header)
+        {
+            cout << "0";
+            return;
+        }
 
-// ªì©l¤ÆÀRºA¦¨­û«ü¼Ğ avail
+        bool first = true;
+        for (Node* p = header->link;
+            p != header;
+            p = p->link)
+        {
+            int c = p->data.coef;
+            int e = p->data.exp;
+
+            if (!first)
+            {
+                if (c >= 0)
+                    cout << " + ";
+                else
+                {
+                    cout << " - ";
+                    c = -c;
+                }
+            }
+            else
+            {
+                if (c < 0)
+                {
+                    cout << "-";
+                    c = -c;
+                }
+            }
+
+            if (e == 0)
+            {
+                cout << c;
+            }
+            else if (e == 1)
+            {
+                if (c == 1)
+                {
+                    cout << "x";
+                }
+                else
+                {
+                    cout << c << "x";
+                }
+            }
+            else
+            {
+                if (c == 1)
+                {
+                    cout << "x^" << e;
+                }
+                else
+                {
+                    cout << c << "x^" << e;
+                }
+            }
+            first = false;
+        }
+    }
+};
+// åˆå§‹åŒ–éœæ…‹æˆå“¡æŒ‡æ¨™ avail
 Node* Polynomial::avail = nullptr;
 
 
@@ -330,8 +405,8 @@ int main() {
         auto eval_us = duration_cast<microseconds>(t5 - t4).count();
 
         (void)val;
-        cout << "³W¼Ò " << sz << " ¶µ -> ¥[ªk: " << add_us
-            << " us, ­¼ªk: " << mul_us << " us, ¨D­È: " << eval_us << " us\n";
+        cout << "è¦æ¨¡ " << sz << " é … -> åŠ æ³•: " << add_us
+            << " us, ä¹˜æ³•: " << mul_us << " us, æ±‚å€¼: " << eval_us << " us\n";
     }
     return 0;
 }
