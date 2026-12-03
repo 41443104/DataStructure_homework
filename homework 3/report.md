@@ -46,7 +46,6 @@
 ```cpp
 #include <iostream>
 #include <cmath>
-// 環狀鏈結串列節點_放一項資料 (data) 與指向下一筆的指標 (link)
 using namespace std;
 // 資料結構
 struct Term
@@ -409,45 +408,45 @@ public:
 Node* Polynomial::avail = nullptr;
 int main()
 {
-    Polynomial A, B;
-    float x;
-    cout << "輸入多項式 A(項數 係數1 指數1 係數2 指數2 ...):\n";
-    cin >> A;
-    cout << "輸入多項式 B(項數 係數1 指數1 係數2 指數2 ...):\n";
-    cin >> B;
-    cout << "輸入 x 的值 : ";
-    cin >> x;
-    Polynomial copyA(A);
-    Polynomial assignB;
-    assignB = B;
-    cout << "\n--- 運算結果 ---\n";
-    cout << "A = ";
-    A.PrintMath();
-    cout << endl;
-    cout << "B = ";
-    B.PrintMath();
-    cout << endl;
-    cout << "copyA = ";
-    copyA.PrintMath();
-    cout << endl;
-    cout << "assignB = ";
-    assignB.PrintMath();
-    cout << endl;
-    Polynomial add = A + B;
-    cout << "A + B = ";
-    add.PrintMath();
-    cout << endl;
-    Polynomial sub = A - B;
-    cout << "A - B = ";
-    sub.PrintMath();
-    cout << endl;
-    Polynomial mul = A * B;
-    cout << "A * B = ";
-    mul.PrintMath();
-    cout << endl;
-    cout << "A(" << x << ") = "<< A.Evaluate(x)<< endl;
-    cout << "B(" << x << ") = " << B.Evaluate(x)<< endl;
-    return 0;
+      Polynomial A, B;
+        float x;
+        cout << "輸入多項式 A(項數 係數1 指數1 係數2 指數2 ...):\n";
+        cin >> A;
+        cout << "輸入多項式 B(項數 係數1 指數1 係數2 指數2 ...):\n";
+        cin >> B;
+        cout << "輸入 x 的值 : ";
+        cin >> x;
+        Polynomial copyA(A);
+        Polynomial assignB;
+        assignB = B;
+        cout << "\n--- 運算結果 ---\n";
+        cout << "A = ";
+        A.PrintMath();
+        cout << endl;
+        cout << "B = ";
+        B.PrintMath();
+        cout << endl;
+        cout << "copyA = ";
+        copyA.PrintMath();
+        cout << endl;
+        cout << "assignB = ";
+        assignB.PrintMath();
+        cout << endl;
+        Polynomial add = A + B;
+        cout << "A + B = ";
+        add.PrintMath();
+        cout << endl;
+        Polynomial sub = A - B;
+        cout << "A - B = ";
+        sub.PrintMath();
+        cout << endl;
+        Polynomial mul = A * B;
+        cout << "A * B = ";
+        mul.PrintMath();
+        cout << endl;
+        cout << "A(" << x << ") = "<< A.Evaluate(x)<< endl;
+       cout << "B(" << x << ") = " << B.Evaluate(x)<< endl;
+       return 0;
 }
 
 ```
