@@ -2,7 +2,7 @@
 using namespace std;
 
 // 稀疏矩陣節點：同時串接在列環狀串列（rowLink）與欄環狀串列（colLink）
-struct Node 
+struct Node
 {
     int row;        // 元素所在列索引（0-based）
     int col;        // 元素所在欄索引（0-based）
@@ -12,7 +12,7 @@ struct Node
     Node* colLink;  // 指向同一欄（或回到表頭）的下一個節點
 };
 
-class Matrix 
+class Matrix
 {
 private:
     int rows;       // 矩陣總列數
@@ -20,7 +20,7 @@ private:
     Node* header;   // 主表頭節點（同時存維度資訊並作為環狀串列起點/終點）
 
     // 初始化表頭節點，讓 rowLink 與 colLink 都先指向自己形成空環
-    void initHeader() 
+    void initHeader()
     {
         header = new Node;
         header->row = rows;
@@ -31,14 +31,14 @@ private:
     }
 
     // 從另一個 Matrix 複製維度與所有非零節點（供複製建構子與指派運算子共用）
-    void copyFrom(const Matrix& a) 
+    void copyFrom(const Matrix& a)
     {
         rows = a.rows;
         cols = a.cols;
         initHeader();
 
         Node* current = a.header->rowLink;
-        while (current != a.header) 
+        while (current != a.header)
         {
             insert(current->row, current->col, current->value);
             current = current->rowLink;
@@ -47,15 +47,15 @@ private:
 
 public:
     // 建構子：建立 r x c 的空稀疏矩陣（負數維度會歸零）
-    Matrix(int r = 0, int c = 0) : rows(r), cols(c), header(nullptr) 
+    Matrix(int r = 0, int c = 0) : rows(r), cols(c), header(nullptr)
     {
-        if (rows < 0) rows = 0;
-        if (cols < 0) cols = 0;
+        if (rows < 0) rows = 0; // 若輸入負列數則歸零
+        if (cols < 0) cols = 0; // 若輸入負欄數則歸零
         initHeader();
     }
 
     // 插入、更新或刪除指定位置的元素（稀疏矩陣不儲存 0）
-    void insert(int r, int c, int v) 
+    void insert(int r, int c, int v)
     {
         // 邊界檢查：超出矩陣範圍直接略過
         if (r < 0 || r >= rows || c < 0 || c >= cols)
@@ -65,20 +65,20 @@ public:
         Node* current = header->rowLink;
 
         // 沿 rowLink 尋找 (r, c) 的插入點，維持依 row、col 遞增
-        while (current != header) 
+        while (current != header)
         {
-            if (current->row > r)
+            if (current->row > r) // 目前節點已超過目標列，停止往後找
                 break;
-            if (current->row == r && current->col >= c)
+            if (current->row == r && current->col >= c) // 同列且欄位已達或超過目標欄，停止
                 break;
             prev = current;
             current = current->rowLink;
         }
 
         // 若該座標已存在節點：非零則更新，為 0 則從兩條環狀串列移除並釋放
-        if (current != header && current->row == r && current->col == c) 
+        if (current != header && current->row == r && current->col == c)
         {
-            if (v != 0) 
+            if (v != 0) // 新值非零：直接覆蓋原數值
             {
                 current->value = v;
                 return;
@@ -89,7 +89,7 @@ public:
 
             // 找到 colLink 的前驅節點並摘除
             Node* colPrev = header;
-            while (colPrev->colLink != current) 
+            while (colPrev->colLink != current)
             {
                 colPrev = colPrev->colLink;
             }
@@ -116,11 +116,11 @@ public:
         // 沿 colLink 尋找插入位置，維持依 col、row 遞增
         Node* colPrev = header;
         Node* colCurrent = header->colLink;
-        while (colCurrent != header) 
+        while (colCurrent != header)
         {
-            if (colCurrent->col > c)
+            if (colCurrent->col > c) // 目前節點已超過目標欄，停止往後找
                 break;
-            if (colCurrent->col == c && colCurrent->row >= r)
+            if (colCurrent->col == c && colCurrent->row >= r) // 同欄且列數已達或超過目標列，停止
                 break;
             colPrev = colCurrent;
             colCurrent = colCurrent->colLink;
@@ -132,12 +132,12 @@ public:
     }
 
     // 取得指定位置的數值；若不存在（即為 0）則回傳 0
-    int getValue(int r, int c) const 
+    int getValue(int r, int c) const
     {
         Node* current = header->rowLink;
-        while (current != header) 
+        while (current != header)
         {
-            if (current->row == r && current->col == c)
+            if (current->row == r && current->col == c) // 找到目標座標
                 return current->value;
             if (current->row > r) // 已超過目標列，提前結束搜尋
                 break;
@@ -147,12 +147,12 @@ public:
     }
 
     // 清空所有資料節點，但保留 header 並重設為空環
-    void clear() 
+    void clear()
     {
-        if (!header) return;
+        if (!header) return; // 表頭尚未建立則直接返回
 
         Node* current = header->rowLink;
-        while (current != header) 
+        while (current != header)
         {
             Node* next = current->rowLink;
             delete current;
@@ -164,7 +164,7 @@ public:
     }
 
     // 解構子：釋放所有資料節點與主表頭
-    ~Matrix() 
+    ~Matrix()
     {
         clear();
         delete header;
@@ -172,15 +172,15 @@ public:
     }
 
     // 複製建構子：深拷貝另一個矩陣
-    Matrix(const Matrix& a) : rows(0), cols(0), header(nullptr) 
+    Matrix(const Matrix& a) : rows(0), cols(0), header(nullptr)
     {
         copyFrom(a);
     }
 
     // 指派運算子：處理自我指派後，釋放舊資源並深拷貝 a
-    Matrix& operator=(const Matrix& a) 
+    Matrix& operator=(const Matrix& a)
     {
-        if (this == &a)
+        if (this == &a) // 自我指派防護（如 A = A）
             return *this;
 
         clear();
@@ -194,7 +194,7 @@ public:
     int getCols() const { return cols; } // 回傳欄數
 
     // 矩陣加法：使用雙指標依 (row, col) 順序合併兩個串列
-    Matrix operator+(const Matrix& b) const 
+    Matrix operator+(const Matrix& b) const
     {
         Matrix result(rows, cols);
         if (rows != b.rows || cols != b.cols) // 維度不合回傳空矩陣
@@ -204,22 +204,22 @@ public:
         Node* q = b.header->rowLink;
 
         // 同時走訪兩矩陣的非零項
-        while (p != header && q != b.header) 
+        while (p != header && q != b.header)
         {
-            if (p->row == q->row && p->col == q->col) 
+            if (p->row == q->row && p->col == q->col) // 同座標：相加
             {
                 int sum = p->value + q->value;
-                if (sum != 0)
+                if (sum != 0) // 和不為 0 才存入結果
                     result.insert(p->row, p->col, sum);
                 p = p->rowLink;
                 q = q->rowLink;
-            } 
-            else if (p->row < q->row || (p->row == q->row && p->col < q->col)) 
+            }
+            else if (p->row < q->row || (p->row == q->row && p->col < q->col)) // p 座標較前：先取 A
             {
                 result.insert(p->row, p->col, p->value);
                 p = p->rowLink;
-            } 
-            else 
+            }
+            else // q 座標較前：先取 B
             {
                 result.insert(q->row, q->col, q->value);
                 q = q->rowLink;
@@ -227,14 +227,14 @@ public:
         }
 
         // 補齊 *this 剩餘節點
-        while (p != header) 
+        while (p != header)
         {
             result.insert(p->row, p->col, p->value);
             p = p->rowLink;
         }
 
         // 補齊 b 剩餘節點
-        while (q != b.header) 
+        while (q != b.header)
         {
             result.insert(q->row, q->col, q->value);
             q = q->rowLink;
@@ -244,7 +244,7 @@ public:
     }
 
     // 矩陣減法：邏輯同加法，同座標相減、B 獨有項取負號
-    Matrix operator-(const Matrix& b) const 
+    Matrix operator-(const Matrix& b) const
     {
         Matrix result(rows, cols);
         if (rows != b.rows || cols != b.cols) // 維度不合回傳空矩陣
@@ -253,35 +253,35 @@ public:
         Node* p = header->rowLink;
         Node* q = b.header->rowLink;
 
-        while (p != header && q != b.header) 
+        while (p != header && q != b.header)
         {
-            if (p->row == q->row && p->col == q->col) 
+            if (p->row == q->row && p->col == q->col) // 同座標：相減
             {
                 int diff = p->value - q->value;
-                if (diff != 0)
+                if (diff != 0) // 差不為 0 才存入結果
                     result.insert(p->row, p->col, diff);
                 p = p->rowLink;
                 q = q->rowLink;
-            } 
-            else if (p->row < q->row || (p->row == q->row && p->col < q->col)) 
+            }
+            else if (p->row < q->row || (p->row == q->row && p->col < q->col)) // p 座標較前：取 A
             {
                 result.insert(p->row, p->col, p->value);
                 p = p->rowLink;
-            } 
-            else 
+            }
+            else // q 座標較前：取 -B
             {
                 result.insert(q->row, q->col, -q->value);
                 q = q->rowLink;
             }
         }
 
-        while (p != header) 
+        while (p != header)
         {
             result.insert(p->row, p->col, p->value);
             p = p->rowLink;
         }
 
-        while (q != b.header) 
+        while (q != b.header)
         {
             result.insert(q->row, q->col, -q->value);
             q = q->rowLink;
@@ -291,7 +291,7 @@ public:
     }
 
     // 矩陣乘法：先轉置 b，再用雙指標計算 A 的第 i 列與 B^T 的第 j 列內積
-    Matrix operator*(const Matrix& b) const 
+    Matrix operator*(const Matrix& b) const
     {
         Matrix result(rows, b.cols);
         if (cols != b.rows) // 內維度不合回傳空矩陣
@@ -299,26 +299,26 @@ public:
 
         Matrix bt = b.Transpose();
 
-        for (int i = 0; i < rows; ++i) 
+        for (int i = 0; i < rows; ++i)
         {
             // 定位 A 第 i 列的第一個節點
             Node* rowStartA = header->rowLink;
-            while (rowStartA != header && rowStartA->row < i) 
+            while (rowStartA != header && rowStartA->row < i)
             {
                 rowStartA = rowStartA->rowLink;
             }
-            if (rowStartA == header || rowStartA->row > i)
+            if (rowStartA == header || rowStartA->row > i) // A 的第 i 列全為 0，跳過
                 continue;
 
-            for (int j = 0; j < b.cols; ++j) 
+            for (int j = 0; j < b.cols; ++j)
             {
                 // 定位 B^T 第 j 列（即原 B 第 j 欄）的第一個節點
                 Node* rowStartB = bt.header->rowLink;
-                while (rowStartB != bt.header && rowStartB->row < j) 
+                while (rowStartB != bt.header && rowStartB->row < j)
                 {
                     rowStartB = rowStartB->rowLink;
                 }
-                if (rowStartB == bt.header || rowStartB->row > j)
+                if (rowStartB == bt.header || rowStartB->row > j) // B 的第 j 欄全為 0，跳過
                     continue;
 
                 Node* p = rowStartA;
@@ -326,25 +326,25 @@ public:
                 int sum = 0;
 
                 // 合併同欄索引做內積
-                while (p != header && p->row == i && q != bt.header && q->row == j) 
+                while (p != header && p->row == i && q != bt.header && q->row == j)
                 {
-                    if (p->col == q->col) 
+                    if (p->col == q->col) // 同位置相乘並累加
                     {
                         sum += p->value * q->value;
                         p = p->rowLink;
                         q = q->rowLink;
-                    } 
-                    else if (p->col < q->col) 
+                    }
+                    else if (p->col < q->col)
                     {
                         p = p->rowLink;
-                    } 
-                    else 
+                    }
+                    else
                     {
                         q = q->rowLink;
                     }
                 }
 
-                if (sum != 0)
+                if (sum != 0) // 內積非零才插入結果矩陣
                     result.insert(i, j, sum);
             }
         }
@@ -353,16 +353,16 @@ public:
     }
 
     // 矩陣轉置：依原欄位 c 由小到大收集，確保輸出仍依列、列內依欄遞增
-    Matrix Transpose() const 
+    Matrix Transpose() const
     {
         Matrix result(cols, rows);
 
-        for (int c = 0; c < cols; ++c) 
+        for (int c = 0; c < cols; ++c)
         {
             Node* current = header->rowLink;
-            while (current != header) 
+            while (current != header)
             {
-                if (current->col == c) 
+                if (current->col == c) // 挑出屬於第 c 欄的元素，轉置為 (c, row)
                 {
                     result.insert(current->col, current->row, current->value);
                 }
@@ -378,10 +378,10 @@ public:
 };
 
 // 輸入運算子：先讀 rows cols numTerms，再依序讀入 numTerms 筆 (row, col, value)
-istream& operator>>(istream& is, Matrix& m) 
+istream& operator>>(istream& is, Matrix& m)
 {
     int r, c, numTerms;
-    if (!(is >> r >> c >> numTerms) || r < 0 || c < 0 || numTerms < 0) 
+    if (!(is >> r >> c >> numTerms) || r < 0 || c < 0 || numTerms < 0) // 維度或數量讀取失敗／為負數
     {
         is.setstate(ios::failbit);
         return is;
@@ -390,56 +390,67 @@ istream& operator>>(istream& is, Matrix& m)
     Matrix temp(r, c);
 
     int row, col, value;
-    int lastRow = -1;
-    int lastCol = -1;
 
-    for (int i = 0; i < numTerms; ++i) 
+    for (int i = 0; i < numTerms; ++i)
     {
-        if (!(is >> row >> col >> value)) 
+        if (!(is >> row >> col >> value)) // 三元組資料不足或型別錯誤
         {
             is.setstate(ios::failbit);
             return is;
         }
 
-        // 檢查座標是否在範圍內，且是否嚴格遞增
-        if (row < 0 || row >= r || col < 0 || col >= c || row < lastRow || (row == lastRow && col <= lastCol))
+        // 只檢查座標是否在合法範圍內，允許非遞增輸入（由 insert 自動排序）
+        if (row < 0 || row >= r || col < 0 || col >= c)
         {
             is.setstate(ios::failbit);
             return is;
         }
 
         temp.insert(row, col, value);
-        lastRow = row;
-        lastCol = col;
     }
 
     m = temp;
     return is;
 }
 
-// 輸出運算子：印出維度與所有非零三元組
-ostream& operator<<(ostream& os, const Matrix& m) 
+// 輸出運算子：以二維矩陣排版印出（缺漏位置補 0）
+ostream& operator<<(ostream& os, const Matrix& m)
 {
-    os << m.rows << " " << m.cols << "\n";
+    os << "(" << m.rows << " x " << m.cols << ")\n";
 
     Node* current = m.header->rowLink;
-    while (current != m.header) 
+
+    for (int r = 0; r < m.rows; ++r)
     {
-        os << "(" << current->row << ", " << current->col << ", " << current->value << ")\n";
-        current = current->rowLink;
+        for (int c = 0; c < m.cols; ++c)
+        {
+            if (current != m.header && current->row == r && current->col == c) // 命中非零節點，印出值並前移
+            {
+                os << current->value;
+                current = current->rowLink;
+            }
+            else // 該位置為 0
+            {
+                os << 0;
+            }
+
+            if (c + 1 < m.cols) // 非行尾才補空白分隔
+                os << " ";
+        }
+        os << "\n";
     }
 
     return os;
 }
 
-int main() 
+int main()
 {
     Matrix A, B;
     int choice = -1;
 
     // 讀入矩陣 A
     cout << "Enter Matrix A (rows cols count, then r c val):" << endl;
-    if (!(cin >> A)) 
+    if (!(cin >> A)) // 矩陣 A 格式錯誤，提早結束
     {
         cout << "Invalid Matrix A!" << endl;
         return 1;
@@ -447,14 +458,14 @@ int main()
 
     // 讀入矩陣 B
     cout << "Enter Matrix B (rows cols count, then r c val):" << endl;
-    if (!(cin >> B)) 
+    if (!(cin >> B)) // 矩陣 B 格式錯誤，提早結束
     {
         cout << "Invalid Matrix B!" << endl;
         return 1;
     }
 
     // 互動式運算選單
-    while (choice != 0) 
+    while (choice != 0)
     {
         cout << "\n=== Sparse Matrix Menu ===" << endl;
         cout << "1. A + B" << endl;
@@ -465,44 +476,44 @@ int main()
         cout << "0. Exit" << endl;
         cout << "Choice: ";
 
-        if (!(cin >> choice)) {
+        if (!(cin >> choice)) { // 選單輸入非整數，提早結束
             cout << "Invalid choice!" << endl;
             return 1;
         }
 
-        switch (choice) 
+        switch (choice)
         {
         case 1: // 加法
-            if (A.getRows() == B.getRows() && A.getCols() == B.getCols()) 
+            if (A.getRows() == B.getRows() && A.getCols() == B.getCols()) // 同維度才可相加
             {
                 cout << "\nA + B:" << endl;
                 cout << (A + B);
-            } 
-            else 
+            }
+            else
             {
                 cout << "Matrix size mismatch!" << endl;
             }
             break;
 
         case 2: // 減法
-            if (A.getRows() == B.getRows() && A.getCols() == B.getCols()) 
+            if (A.getRows() == B.getRows() && A.getCols() == B.getCols()) // 同維度才可相減
             {
                 cout << "\nA - B:" << endl;
                 cout << (A - B);
-            } 
-            else 
+            }
+            else
             {
                 cout << "Matrix size mismatch!" << endl;
             }
             break;
 
         case 3: // 乘法
-            if (A.getCols() == B.getRows()) 
+            if (A.getCols() == B.getRows()) // A 欄數需等於 B 列數才可相乘
             {
                 cout << "\nA * B:" << endl;
                 cout << (A * B);
-            } 
-            else 
+            }
+            else
             {
                 cout << "Matrix size mismatch!" << endl;
             }
