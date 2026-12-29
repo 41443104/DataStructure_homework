@@ -1,25 +1,25 @@
 #include <iostream>
 using namespace std;
 
-// µ}²¨¯x°}¸`ÂI¡G¦P®É¦ê±µ¦b¦CÀôª¬¦ê¦C¡]rowLink¡^»PÄæÀôª¬¦ê¦C¡]colLink¡^
+// ç¨€ç–çŸ©é™£ç¯€é»ï¼šåŒæ™‚ä¸²æ¥åœ¨åˆ—ç’°ç‹€ä¸²åˆ—ï¼ˆrowLinkï¼‰èˆ‡æ¬„ç’°ç‹€ä¸²åˆ—ï¼ˆcolLinkï¼‰
 struct Node
 {
-    int row;        // ¤¸¯À©Ò¦b¦C¯Á¤Ş¡]0-based¡^
-    int col;        // ¤¸¯À©Ò¦bÄæ¯Á¤Ş¡]0-based¡^
-    int value;      // «D¹s¤¸¯À­È
+    int row;        // å…ƒç´ æ‰€åœ¨åˆ—ç´¢å¼•ï¼ˆ0-basedï¼‰
+    int col;        // å…ƒç´ æ‰€åœ¨æ¬„ç´¢å¼•ï¼ˆ0-basedï¼‰
+    int value;      // éé›¶å…ƒç´ å€¼
 
-    Node* rowLink;  // «ü¦V¦P¤@¦C¡]©Î¦^¨ìªíÀY¡^ªº¤U¤@­Ó¸`ÂI
-    Node* colLink;  // «ü¦V¦P¤@Äæ¡]©Î¦^¨ìªíÀY¡^ªº¤U¤@­Ó¸`ÂI
+    Node* rowLink;  // æŒ‡å‘åŒä¸€åˆ—ï¼ˆæˆ–å›åˆ°è¡¨é ­ï¼‰çš„ä¸‹ä¸€å€‹ç¯€é»
+    Node* colLink;  // æŒ‡å‘åŒä¸€æ¬„ï¼ˆæˆ–å›åˆ°è¡¨é ­ï¼‰çš„ä¸‹ä¸€å€‹ç¯€é»
 };
 
 class Matrix
 {
 private:
-    int rows;       // ¯x°}Á`¦C¼Æ
-    int cols;       // ¯x°}Á`Äæ¼Æ
-    Node* header;   // ¥DªíÀY¸`ÂI¡]¦P®É¦sºû«×¸ê°T¨Ã§@¬°Àôª¬¦ê¦C°_ÂI/²×ÂI¡^
+    int rows;       // çŸ©é™£ç¸½åˆ—æ•¸
+    int cols;       // çŸ©é™£ç¸½æ¬„æ•¸
+    Node* header;   // ä¸»è¡¨é ­ç¯€é»ï¼ˆåŒæ™‚å­˜ç¶­åº¦è³‡è¨Šä¸¦ä½œç‚ºç’°ç‹€ä¸²åˆ—èµ·é»/çµ‚é»ï¼‰
 
-    // ªì©l¤ÆªíÀY¸`ÂI¡AÅı rowLink »P colLink ³£¥ı«ü¦V¦Û¤v§Î¦¨ªÅÀô
+    // åˆå§‹åŒ–è¡¨é ­ç¯€é»ï¼Œè®“ rowLink èˆ‡ colLink éƒ½å…ˆæŒ‡å‘è‡ªå·±å½¢æˆç©ºç’°
     void initHeader()
     {
         header = new Node;
@@ -30,7 +30,7 @@ private:
         header->colLink = header;
     }
 
-    // ±q¥t¤@­Ó Matrix ½Æ»sºû«×»P©Ò¦³«D¹s¸`ÂI¡]¨Ñ½Æ»s«Øºc¤l»P«ü¬£¹Bºâ¤l¦@¥Î¡^
+    // å¾å¦ä¸€å€‹ Matrix è¤‡è£½ç¶­åº¦èˆ‡æ‰€æœ‰éé›¶ç¯€é»ï¼ˆä¾›è¤‡è£½å»ºæ§‹å­èˆ‡æŒ‡æ´¾é‹ç®—å­å…±ç”¨ï¼‰
     void copyFrom(const Matrix& a)
     {
         rows = a.rows;
@@ -46,48 +46,48 @@ private:
     }
 
 public:
-    // «Øºc¤l¡G«Ø¥ß r x c ªºªÅµ}²¨¯x°}¡]­t¼Æºû«×·|Âk¹s¡^
+    // å»ºæ§‹å­ï¼šå»ºç«‹ r x c çš„ç©ºç¨€ç–çŸ©é™£ï¼ˆè² æ•¸ç¶­åº¦æœƒæ­¸é›¶ï¼‰
     Matrix(int r = 0, int c = 0) : rows(r), cols(c), header(nullptr)
     {
-        if (rows < 0) rows = 0; // ­Y¿é¤J­t¦C¼Æ«hÂk¹s
-        if (cols < 0) cols = 0; // ­Y¿é¤J­tÄæ¼Æ«hÂk¹s
+        if (rows < 0) rows = 0; // è‹¥è¼¸å…¥è² åˆ—æ•¸å‰‡æ­¸é›¶
+        if (cols < 0) cols = 0; // è‹¥è¼¸å…¥è² æ¬„æ•¸å‰‡æ­¸é›¶
         initHeader();
     }
 
-    // ´¡¤J¡B§ó·s©Î§R°£«ü©w¦ì¸mªº¤¸¯À¡]µ}²¨¯x°}¤£Àx¦s 0¡^
+    // æ’å…¥ã€æ›´æ–°æˆ–åˆªé™¤æŒ‡å®šä½ç½®çš„å…ƒç´ ï¼ˆç¨€ç–çŸ©é™£ä¸å„²å­˜ 0ï¼‰
     void insert(int r, int c, int v)
     {
-        // Ãä¬ÉÀË¬d¡G¶W¥X¯x°}½d³òª½±µ²¤¹L
+        // é‚Šç•Œæª¢æŸ¥ï¼šè¶…å‡ºçŸ©é™£ç¯„åœç›´æ¥ç•¥é
         if (r < 0 || r >= rows || c < 0 || c >= cols)
             return;
 
         Node* prev = header;
         Node* current = header->rowLink;
 
-        // ªu rowLink ´M§ä (r, c) ªº´¡¤JÂI¡Aºû«ù¨Ì row¡Bcol »¼¼W
+        // æ²¿ rowLink å°‹æ‰¾ (r, c) çš„æ’å…¥é»ï¼Œç¶­æŒä¾ rowã€col éå¢
         while (current != header)
         {
-            if (current->row > r) // ¥Ø«e¸`ÂI¤w¶W¹L¥Ø¼Ğ¦C¡A°±¤î©¹«á§ä
+            if (current->row > r) // ç›®å‰ç¯€é»å·²è¶…éç›®æ¨™åˆ—ï¼Œåœæ­¢å¾€å¾Œæ‰¾
                 break;
-            if (current->row == r && current->col >= c) // ¦P¦C¥BÄæ¦ì¤w¹F©Î¶W¹L¥Ø¼ĞÄæ¡A°±¤î
+            if (current->row == r && current->col >= c) // åŒåˆ—ä¸”æ¬„ä½å·²é”æˆ–è¶…éç›®æ¨™æ¬„ï¼Œåœæ­¢
                 break;
             prev = current;
             current = current->rowLink;
         }
 
-        // ­Y¸Ó®y¼Ğ¤w¦s¦b¸`ÂI¡G«D¹s«h§ó·s¡A¬° 0 «h±q¨â±øÀôª¬¦ê¦C²¾°£¨ÃÄÀ©ñ
+        // è‹¥è©²åº§æ¨™å·²å­˜åœ¨ç¯€é»ï¼šéé›¶å‰‡æ›´æ–°ï¼Œç‚º 0 å‰‡å¾å…©æ¢ç’°ç‹€ä¸²åˆ—ç§»é™¤ä¸¦é‡‹æ”¾
         if (current != header && current->row == r && current->col == c)
         {
-            if (v != 0) // ·s­È«D¹s¡Gª½±µÂĞ»\­ì¼Æ­È
+            if (v != 0) // æ–°å€¼éé›¶ï¼šç›´æ¥è¦†è“‹åŸæ•¸å€¼
             {
                 current->value = v;
                 return;
             }
 
-            // ±q rowLink ºK°£
+            // å¾ rowLink æ‘˜é™¤
             prev->rowLink = current->rowLink;
 
-            // §ä¨ì colLink ªº«eÅX¸`ÂI¨ÃºK°£
+            // æ‰¾åˆ° colLink çš„å‰é©…ç¯€é»ä¸¦æ‘˜é™¤
             Node* colPrev = header;
             while (colPrev->colLink != current)
             {
@@ -99,57 +99,57 @@ public:
             return;
         }
 
-        // ·s¦ì¸m­Y­È¬° 0¡A¤£»İ«Ø¥ß¸`ÂI
+        // æ–°ä½ç½®è‹¥å€¼ç‚º 0ï¼Œä¸éœ€å»ºç«‹ç¯€é»
         if (v == 0)
             return;
 
-        // «Ø¥ß·s¸`ÂI¨Ã¶ñ¤J¸ê®Æ
+        // å»ºç«‹æ–°ç¯€é»ä¸¦å¡«å…¥è³‡æ–™
         Node* newNode = new Node;
         newNode->row = r;
         newNode->col = c;
         newNode->value = v;
 
-        // ±µ¶i rowLink
+        // æ¥é€² rowLink
         newNode->rowLink = current;
         prev->rowLink = newNode;
 
-        // ªu colLink ´M§ä´¡¤J¦ì¸m¡Aºû«ù¨Ì col¡Brow »¼¼W
+        // æ²¿ colLink å°‹æ‰¾æ’å…¥ä½ç½®ï¼Œç¶­æŒä¾ colã€row éå¢
         Node* colPrev = header;
         Node* colCurrent = header->colLink;
         while (colCurrent != header)
         {
-            if (colCurrent->col > c) // ¥Ø«e¸`ÂI¤w¶W¹L¥Ø¼ĞÄæ¡A°±¤î©¹«á§ä
+            if (colCurrent->col > c) // ç›®å‰ç¯€é»å·²è¶…éç›®æ¨™æ¬„ï¼Œåœæ­¢å¾€å¾Œæ‰¾
                 break;
-            if (colCurrent->col == c && colCurrent->row >= r) // ¦PÄæ¥B¦C¼Æ¤w¹F©Î¶W¹L¥Ø¼Ğ¦C¡A°±¤î
+            if (colCurrent->col == c && colCurrent->row >= r) // åŒæ¬„ä¸”åˆ—æ•¸å·²é”æˆ–è¶…éç›®æ¨™åˆ—ï¼Œåœæ­¢
                 break;
             colPrev = colCurrent;
             colCurrent = colCurrent->colLink;
         }
 
-        // ±µ¶i colLink
+        // æ¥é€² colLink
         newNode->colLink = colCurrent;
         colPrev->colLink = newNode;
     }
 
-    // ¨ú±o«ü©w¦ì¸mªº¼Æ­È¡F­Y¤£¦s¦b¡]§Y¬° 0¡^«h¦^¶Ç 0
+    // å–å¾—æŒ‡å®šä½ç½®çš„æ•¸å€¼ï¼›è‹¥ä¸å­˜åœ¨ï¼ˆå³ç‚º 0ï¼‰å‰‡å›å‚³ 0
     int getValue(int r, int c) const
     {
         Node* current = header->rowLink;
         while (current != header)
         {
-            if (current->row == r && current->col == c) // §ä¨ì¥Ø¼Ğ®y¼Ğ
+            if (current->row == r && current->col == c) // æ‰¾åˆ°ç›®æ¨™åº§æ¨™
                 return current->value;
-            if (current->row > r) // ¤w¶W¹L¥Ø¼Ğ¦C¡A´£«eµ²§ô·j´M
+            if (current->row > r) // å·²è¶…éç›®æ¨™åˆ—ï¼Œæå‰çµæŸæœå°‹
                 break;
             current = current->rowLink;
         }
         return 0;
     }
 
-    // ²MªÅ©Ò¦³¸ê®Æ¸`ÂI¡A¦ı«O¯d header ¨Ã­«³]¬°ªÅÀô
+    // æ¸…ç©ºæ‰€æœ‰è³‡æ–™ç¯€é»ï¼Œä½†ä¿ç•™ header ä¸¦é‡è¨­ç‚ºç©ºç’°
     void clear()
     {
-        if (!header) return; // ªíÀY©|¥¼«Ø¥ß«hª½±µªğ¦^
+        if (!header) return; // è¡¨é ­å°šæœªå»ºç«‹å‰‡ç›´æ¥è¿”å›
 
         Node* current = header->rowLink;
         while (current != header)
@@ -163,7 +163,7 @@ public:
         header->colLink = header;
     }
 
-    // ¸Ñºc¤l¡GÄÀ©ñ©Ò¦³¸ê®Æ¸`ÂI»P¥DªíÀY
+    // è§£æ§‹å­ï¼šé‡‹æ”¾æ‰€æœ‰è³‡æ–™ç¯€é»èˆ‡ä¸»è¡¨é ­
     ~Matrix()
     {
         clear();
@@ -171,16 +171,16 @@ public:
         header = nullptr;
     }
 
-    // ½Æ»s«Øºc¤l¡G²`«ş¨©¥t¤@­Ó¯x°}
+    // è¤‡è£½å»ºæ§‹å­ï¼šæ·±æ‹·è²å¦ä¸€å€‹çŸ©é™£
     Matrix(const Matrix& a) : rows(0), cols(0), header(nullptr)
     {
         copyFrom(a);
     }
 
-    // «ü¬£¹Bºâ¤l¡G³B²z¦Û§Ú«ü¬£«á¡AÄÀ©ñÂÂ¸ê·½¨Ã²`«ş¨© a
+    // æŒ‡æ´¾é‹ç®—å­ï¼šè™•ç†è‡ªæˆ‘æŒ‡æ´¾å¾Œï¼Œé‡‹æ”¾èˆŠè³‡æºä¸¦æ·±æ‹·è² a
     Matrix& operator=(const Matrix& a)
     {
-        if (this == &a) // ¦Û§Ú«ü¬£¨¾Å@¡]¦p A = A¡^
+        if (this == &a) // è‡ªæˆ‘æŒ‡æ´¾é˜²è­·ï¼ˆå¦‚ A = Aï¼‰
             return *this;
 
         clear();
@@ -190,50 +190,50 @@ public:
         return *this;
     }
 
-    int getRows() const { return rows; } // ¦^¶Ç¦C¼Æ
-    int getCols() const { return cols; } // ¦^¶ÇÄæ¼Æ
+    int getRows() const { return rows; } // å›å‚³åˆ—æ•¸
+    int getCols() const { return cols; } // å›å‚³æ¬„æ•¸
 
-    // ¯x°}¥[ªk¡G¨Ï¥ÎÂù«ü¼Ğ¨Ì (row, col) ¶¶§Ç¦X¨Ö¨â­Ó¦ê¦C
+    // çŸ©é™£åŠ æ³•ï¼šä½¿ç”¨é›™æŒ‡æ¨™ä¾ (row, col) é †åºåˆä½µå…©å€‹ä¸²åˆ—
     Matrix operator+(const Matrix& b) const
     {
         Matrix result(rows, cols);
-        if (rows != b.rows || cols != b.cols) // ºû«×¤£¦X¦^¶ÇªÅ¯x°}
+        if (rows != b.rows || cols != b.cols) // ç¶­åº¦ä¸åˆå›å‚³ç©ºçŸ©é™£
             return result;
 
         Node* p = header->rowLink;
         Node* q = b.header->rowLink;
 
-        // ¦P®É¨«³X¨â¯x°}ªº«D¹s¶µ
+        // åŒæ™‚èµ°è¨ªå…©çŸ©é™£çš„éé›¶é …
         while (p != header && q != b.header)
         {
-            if (p->row == q->row && p->col == q->col) // ¦P®y¼Ğ¡G¬Û¥[
+            if (p->row == q->row && p->col == q->col) // åŒåº§æ¨™ï¼šç›¸åŠ 
             {
                 int sum = p->value + q->value;
-                if (sum != 0) // ©M¤£¬° 0 ¤~¦s¤Jµ²ªG
+                if (sum != 0) // å’Œä¸ç‚º 0 æ‰å­˜å…¥çµæœ
                     result.insert(p->row, p->col, sum);
                 p = p->rowLink;
                 q = q->rowLink;
             }
-            else if (p->row < q->row || (p->row == q->row && p->col < q->col)) // p ®y¼Ğ¸û«e¡G¥ı¨ú A
+            else if (p->row < q->row || (p->row == q->row && p->col < q->col)) // p åº§æ¨™è¼ƒå‰ï¼šå…ˆå– A
             {
                 result.insert(p->row, p->col, p->value);
                 p = p->rowLink;
             }
-            else // q ®y¼Ğ¸û«e¡G¥ı¨ú B
+            else // q åº§æ¨™è¼ƒå‰ï¼šå…ˆå– B
             {
                 result.insert(q->row, q->col, q->value);
                 q = q->rowLink;
             }
         }
 
-        // ¸É»ô *this ³Ñ¾l¸`ÂI
+        // è£œé½Š *this å‰©é¤˜ç¯€é»
         while (p != header)
         {
             result.insert(p->row, p->col, p->value);
             p = p->rowLink;
         }
 
-        // ¸É»ô b ³Ñ¾l¸`ÂI
+        // è£œé½Š b å‰©é¤˜ç¯€é»
         while (q != b.header)
         {
             result.insert(q->row, q->col, q->value);
@@ -243,11 +243,11 @@ public:
         return result;
     }
 
-    // ¯x°}´îªk¡GÅŞ¿è¦P¥[ªk¡A¦P®y¼Ğ¬Û´î¡BB ¿W¦³¶µ¨ú­t¸¹
+    // çŸ©é™£æ¸›æ³•ï¼šé‚è¼¯åŒåŠ æ³•ï¼ŒåŒåº§æ¨™ç›¸æ¸›ã€B ç¨æœ‰é …å–è² è™Ÿ
     Matrix operator-(const Matrix& b) const
     {
         Matrix result(rows, cols);
-        if (rows != b.rows || cols != b.cols) // ºû«×¤£¦X¦^¶ÇªÅ¯x°}
+        if (rows != b.rows || cols != b.cols) // ç¶­åº¦ä¸åˆå›å‚³ç©ºçŸ©é™£
             return result;
 
         Node* p = header->rowLink;
@@ -255,20 +255,20 @@ public:
 
         while (p != header && q != b.header)
         {
-            if (p->row == q->row && p->col == q->col) // ¦P®y¼Ğ¡G¬Û´î
+            if (p->row == q->row && p->col == q->col) // åŒåº§æ¨™ï¼šç›¸æ¸›
             {
                 int diff = p->value - q->value;
-                if (diff != 0) // ®t¤£¬° 0 ¤~¦s¤Jµ²ªG
+                if (diff != 0) // å·®ä¸ç‚º 0 æ‰å­˜å…¥çµæœ
                     result.insert(p->row, p->col, diff);
                 p = p->rowLink;
                 q = q->rowLink;
             }
-            else if (p->row < q->row || (p->row == q->row && p->col < q->col)) // p ®y¼Ğ¸û«e¡G¨ú A
+            else if (p->row < q->row || (p->row == q->row && p->col < q->col)) // p åº§æ¨™è¼ƒå‰ï¼šå– A
             {
                 result.insert(p->row, p->col, p->value);
                 p = p->rowLink;
             }
-            else // q ®y¼Ğ¸û«e¡G¨ú -B
+            else // q åº§æ¨™è¼ƒå‰ï¼šå– -B
             {
                 result.insert(q->row, q->col, -q->value);
                 q = q->rowLink;
@@ -290,45 +290,45 @@ public:
         return result;
     }
 
-    // ¯x°}­¼ªk¡G¥ıÂà¸m b¡A¦A¥ÎÂù«ü¼Ğ­pºâ A ªº²Ä i ¦C»P B^T ªº²Ä j ¦C¤º¿n
+    // çŸ©é™£ä¹˜æ³•ï¼šå…ˆè½‰ç½® bï¼Œå†ç”¨é›™æŒ‡æ¨™è¨ˆç®— A çš„ç¬¬ i åˆ—èˆ‡ B^T çš„ç¬¬ j åˆ—å…§ç©
     Matrix operator*(const Matrix& b) const
     {
         Matrix result(rows, b.cols);
-        if (cols != b.rows) // ¤ººû«×¤£¦X¦^¶ÇªÅ¯x°}
+        if (cols != b.rows) // å…§ç¶­åº¦ä¸åˆå›å‚³ç©ºçŸ©é™£
             return result;
 
         Matrix bt = b.Transpose();
 
         for (int i = 0; i < rows; ++i)
         {
-            // ©w¦ì A ²Ä i ¦Cªº²Ä¤@­Ó¸`ÂI
+            // å®šä½ A ç¬¬ i åˆ—çš„ç¬¬ä¸€å€‹ç¯€é»
             Node* rowStartA = header->rowLink;
             while (rowStartA != header && rowStartA->row < i)
             {
                 rowStartA = rowStartA->rowLink;
             }
-            if (rowStartA == header || rowStartA->row > i) // A ªº²Ä i ¦C¥ş¬° 0¡A¸õ¹L
+            if (rowStartA == header || rowStartA->row > i) // A çš„ç¬¬ i åˆ—å…¨ç‚º 0ï¼Œè·³é
                 continue;
 
             for (int j = 0; j < b.cols; ++j)
             {
-                // ©w¦ì B^T ²Ä j ¦C¡]§Y­ì B ²Ä j Äæ¡^ªº²Ä¤@­Ó¸`ÂI
+                // å®šä½ B^T ç¬¬ j åˆ—ï¼ˆå³åŸ B ç¬¬ j æ¬„ï¼‰çš„ç¬¬ä¸€å€‹ç¯€é»
                 Node* rowStartB = bt.header->rowLink;
                 while (rowStartB != bt.header && rowStartB->row < j)
                 {
                     rowStartB = rowStartB->rowLink;
                 }
-                if (rowStartB == bt.header || rowStartB->row > j) // B ªº²Ä j Äæ¥ş¬° 0¡A¸õ¹L
+                if (rowStartB == bt.header || rowStartB->row > j) // B çš„ç¬¬ j æ¬„å…¨ç‚º 0ï¼Œè·³é
                     continue;
 
                 Node* p = rowStartA;
                 Node* q = rowStartB;
                 int sum = 0;
 
-                // ¦X¨Ö¦PÄæ¯Á¤Ş°µ¤º¿n
+                // åˆä½µåŒæ¬„ç´¢å¼•åšå…§ç©
                 while (p != header && p->row == i && q != bt.header && q->row == j)
                 {
-                    if (p->col == q->col) // ¦P¦ì¸m¬Û­¼¨Ã²Ö¥[
+                    if (p->col == q->col) // åŒä½ç½®ç›¸ä¹˜ä¸¦ç´¯åŠ 
                     {
                         sum += p->value * q->value;
                         p = p->rowLink;
@@ -344,7 +344,7 @@ public:
                     }
                 }
 
-                if (sum != 0) // ¤º¿n«D¹s¤~´¡¤Jµ²ªG¯x°}
+                if (sum != 0) // å…§ç©éé›¶æ‰æ’å…¥çµæœçŸ©é™£
                     result.insert(i, j, sum);
             }
         }
@@ -352,7 +352,7 @@ public:
         return result;
     }
 
-    // ¯x°}Âà¸m¡G¨Ì­ìÄæ¦ì c ¥Ñ¤p¨ì¤j¦¬¶°¡A½T«O¿é¥X¤´¨Ì¦C¡B¦C¤º¨ÌÄæ»¼¼W
+    // çŸ©é™£è½‰ç½®ï¼šä¾åŸæ¬„ä½ c ç”±å°åˆ°å¤§æ”¶é›†ï¼Œç¢ºä¿è¼¸å‡ºä»ä¾åˆ—ã€åˆ—å…§ä¾æ¬„éå¢
     Matrix Transpose() const
     {
         Matrix result(cols, rows);
@@ -362,7 +362,7 @@ public:
             Node* current = header->rowLink;
             while (current != header)
             {
-                if (current->col == c) // ¬D¥XÄİ©ó²Ä c Äæªº¤¸¯À¡AÂà¸m¬° (c, row)
+                if (current->col == c) // æŒ‘å‡ºå±¬æ–¼ç¬¬ c æ¬„çš„å…ƒç´ ï¼Œè½‰ç½®ç‚º (c, row)
                 {
                     result.insert(current->col, current->row, current->value);
                 }
@@ -377,11 +377,11 @@ public:
     friend ostream& operator<<(ostream& os, const Matrix& m);
 };
 
-// ¿é¤J¹Bºâ¤l¡G¥ıÅª rows cols numTerms¡A¦A¨Ì§ÇÅª¤J numTerms µ§ (row, col, value)
+// è¼¸å…¥é‹ç®—å­ï¼šå…ˆè®€ rows cols numTermsï¼Œå†ä¾åºè®€å…¥ numTerms ç­† (row, col, value)
 istream& operator>>(istream& is, Matrix& m)
 {
     int r, c, numTerms;
-    if (!(is >> r >> c >> numTerms) || r < 0 || c < 0 || numTerms < 0) // ºû«×©Î¼Æ¶qÅª¨ú¥¢±Ñ¡ş¬°­t¼Æ
+    if (!(is >> r >> c >> numTerms) || r < 0 || c < 0 || numTerms < 0) // ç¶­åº¦æˆ–æ•¸é‡è®€å–å¤±æ•—ï¼ç‚ºè² æ•¸
     {
         is.setstate(ios::failbit);
         return is;
@@ -393,13 +393,13 @@ istream& operator>>(istream& is, Matrix& m)
 
     for (int i = 0; i < numTerms; ++i)
     {
-        if (!(is >> row >> col >> value)) // ¤T¤¸²Õ¸ê®Æ¤£¨¬©Î«¬§O¿ù»~
+        if (!(is >> row >> col >> value)) // ä¸‰å…ƒçµ„è³‡æ–™ä¸è¶³æˆ–å‹åˆ¥éŒ¯èª¤
         {
             is.setstate(ios::failbit);
             return is;
         }
 
-        // ¥uÀË¬d®y¼Ğ¬O§_¦b¦Xªk½d³ò¤º¡A¤¹³\«D»¼¼W¿é¤J¡]¥Ñ insert ¦Û°Ê±Æ§Ç¡^
+        // åªæª¢æŸ¥åº§æ¨™æ˜¯å¦åœ¨åˆæ³•ç¯„åœå…§ï¼Œå…è¨±ééå¢è¼¸å…¥ï¼ˆç”± insert è‡ªå‹•æ’åºï¼‰
         if (row < 0 || row >= r || col < 0 || col >= c)
         {
             is.setstate(ios::failbit);
@@ -413,7 +413,7 @@ istream& operator>>(istream& is, Matrix& m)
     return is;
 }
 
-// ¿é¥X¹Bºâ¤l¡G¥H¤Gºû¯x°}±Æª©¦L¥X¡]¯Êº|¦ì¸m¸É 0¡^
+// è¼¸å‡ºé‹ç®—å­ï¼šä»¥äºŒç¶­çŸ©é™£æ’ç‰ˆå°å‡ºï¼ˆç¼ºæ¼ä½ç½®è£œ 0ï¼‰
 ostream& operator<<(ostream& os, const Matrix& m)
 {
     os << "(" << m.rows << " x " << m.cols << ")\n";
@@ -424,17 +424,17 @@ ostream& operator<<(ostream& os, const Matrix& m)
     {
         for (int c = 0; c < m.cols; ++c)
         {
-            if (current != m.header && current->row == r && current->col == c) // ©R¤¤«D¹s¸`ÂI¡A¦L¥X­È¨Ã«e²¾
+            if (current != m.header && current->row == r && current->col == c) // å‘½ä¸­éé›¶ç¯€é»ï¼Œå°å‡ºå€¼ä¸¦å‰ç§»
             {
                 os << current->value;
                 current = current->rowLink;
             }
-            else // ¸Ó¦ì¸m¬° 0
+            else // è©²ä½ç½®ç‚º 0
             {
                 os << 0;
             }
 
-            if (c + 1 < m.cols) // «D¦æ§À¤~¸ÉªÅ¥Õ¤À¹j
+            if (c + 1 < m.cols) // éè¡Œå°¾æ‰è£œç©ºç™½åˆ†éš”
                 os << " ";
         }
         os << "\n";
@@ -448,23 +448,23 @@ int main()
     Matrix A, B;
     int choice = -1;
 
-    // Åª¤J¯x°} A
-    cout << "Enter Matrix A (rows cols count, then r c val):" << endl;
-    if (!(cin >> A)) // ¯x°} A ®æ¦¡¿ù»~¡A´£¦­µ²§ô
+    // è®€å…¥çŸ©é™£ A
+    cout << "è¼¸å…¥çŸ©é™£ A (çŸ©é™£å¤§å°(è¡Œ åˆ—) è³‡æ–™, ç„¶å¾Œ åˆ— è¡Œ æ•¸å€¼):" << endl;
+    if (!(cin >> A)) // çŸ©é™£ A æ ¼å¼éŒ¯èª¤ï¼Œææ—©çµæŸ
     {
-        cout << "Invalid Matrix A!" << endl;
+        cout << "ç„¡æ•ˆçŸ©é™£ A!" << endl;
         return 1;
     }
 
-    // Åª¤J¯x°} B
-    cout << "Enter Matrix B (rows cols count, then r c val):" << endl;
-    if (!(cin >> B)) // ¯x°} B ®æ¦¡¿ù»~¡A´£¦­µ²§ô
+    // è®€å…¥çŸ©é™£ B
+    cout << "è¼¸å…¥çŸ©é™£ B (çŸ©é™£å¤§å°(è¡Œ åˆ—) è³‡æ–™, ç„¶å¾Œ åˆ— è¡Œ æ•¸å€¼):" << endl;
+    if (!(cin >> B)) // çŸ©é™£ B æ ¼å¼éŒ¯èª¤ï¼Œææ—©çµæŸ
     {
-        cout << "Invalid Matrix B!" << endl;
+        cout << "ç„¡æ•ˆçŸ©é™£ B!" << endl;
         return 1;
     }
 
-    // ¤¬°Ê¦¡¹Bºâ¿ï³æ
+    // äº’å‹•å¼é‹ç®—é¸å–®
     while (choice != 0)
     {
         cout << "\n=== Sparse Matrix Menu ===" << endl;
@@ -474,41 +474,41 @@ int main()
         cout << "4. Transpose" << endl;
         cout << "5. Display" << endl;
         cout << "0. Exit" << endl;
-        cout << "Choice: ";
+        cout << "é¸æ“‡: ";
 
-        if (!(cin >> choice)) { // ¿ï³æ¿é¤J«D¾ã¼Æ¡A´£¦­µ²§ô
-            cout << "Invalid choice!" << endl;
+        if (!(cin >> choice)) { // é¸å–®è¼¸å…¥éæ•´æ•¸ï¼Œææ—©çµæŸ
+            cout << "ç„¡æ•ˆé¸æ“‡!" << endl;
             return 1;
         }
 
         switch (choice)
         {
-        case 1: // ¥[ªk
-            if (A.getRows() == B.getRows() && A.getCols() == B.getCols()) // ¦Pºû«×¤~¥i¬Û¥[
+        case 1: // åŠ æ³•
+            if (A.getRows() == B.getRows() && A.getCols() == B.getCols()) // åŒç¶­åº¦æ‰å¯ç›¸åŠ 
             {
                 cout << "\nA + B:" << endl;
                 cout << (A + B);
             }
             else
             {
-                cout << "Matrix size mismatch!" << endl;
+                cout << "çŸ©é™£å¤§å°ä¸ç¬¦!" << endl;
             }
             break;
 
-        case 2: // ´îªk
-            if (A.getRows() == B.getRows() && A.getCols() == B.getCols()) // ¦Pºû«×¤~¥i¬Û´î
+        case 2: // æ¸›æ³•
+            if (A.getRows() == B.getRows() && A.getCols() == B.getCols()) // åŒç¶­åº¦æ‰å¯ç›¸æ¸›
             {
                 cout << "\nA - B:" << endl;
                 cout << (A - B);
             }
             else
             {
-                cout << "Matrix size mismatch!" << endl;
+                cout << "çŸ©é™£å¤§å°ä¸ç¬¦!" << endl;
             }
             break;
 
-        case 3: // ­¼ªk
-            if (A.getCols() == B.getRows()) // A Äæ¼Æ»İµ¥©ó B ¦C¼Æ¤~¥i¬Û­¼
+        case 3: // ä¹˜æ³•
+            if (A.getCols() == B.getRows()) // A æ¬„æ•¸éœ€ç­‰æ–¼ B åˆ—æ•¸æ‰å¯ç›¸ä¹˜
             {
                 cout << "\nA * B:" << endl;
                 cout << (A * B);
@@ -519,28 +519,28 @@ int main()
             }
             break;
 
-        case 4: // Âà¸m
-            cout << "\nTranspose of A:" << endl;
+        case 4: // è½‰ç½®
+            cout << "\nA çŸ©é™£è½‰ç½®:" << endl;
             cout << A.Transpose();
 
-            cout << "\nTranspose of B:" << endl;
+            cout << "\nB çŸ©é™£è½‰ç½®:" << endl;
             cout << B.Transpose();
             break;
 
-        case 5: // Åã¥Ü A »P B
-            cout << "\nMatrix A:" << endl;
+        case 5: // é¡¯ç¤º A èˆ‡ B
+            cout << "\nçŸ©é™£ A:" << endl;
             cout << A;
 
-            cout << "\nMatrix B:" << endl;
+            cout << "\nçŸ©é™£ B:" << endl;
             cout << B;
             break;
 
-        case 0: // Â÷¶}µ{¦¡
+        case 0: // é›¢é–‹ç¨‹å¼
             cout << "Exit..." << endl;
             break;
 
         default:
-            cout << "Invalid choice!" << endl;
+            cout << "ç„¡æ•ˆé¸æ“‡!" << endl;
         }
     }
 
